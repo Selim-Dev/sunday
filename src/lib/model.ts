@@ -1,0 +1,15 @@
+import "server-only";
+import { Schema } from "mongoose";
+
+/** Shared ownership + audit columns applied to every business entity. */
+export const auditableFields = {
+  ownerId: { type: Schema.Types.ObjectId, ref: "User", required: true, index: true },
+  createdById: { type: Schema.Types.ObjectId, ref: "User", required: true },
+  updatedById: { type: Schema.Types.ObjectId, ref: "User" },
+  isDeleted: { type: Boolean, default: false, index: true },
+} as const;
+
+export const baseSchemaOptions = { timestamps: true } as const;
+
+// Polymorphic target types live in client-safe enums; re-exported here for server convenience.
+export { RELATED_TYPES, type RelatedType } from "@/lib/enums";

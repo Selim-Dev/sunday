@@ -1,0 +1,520 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+/*
+  Sunnyday Workspace — "Midnight Horizon" design system.
+  Dark-navy chrome framing a warm ivory workspace, with a single amber accent.
+  Ships BOTH a light and a dark theme (.dark) with full token parity.
+
+  Token contract:
+  - Surfaces:  --surface-base (page) · --surface-sunken (wells) · --surface-raised (card) · --surface-overlay (menus/dialogs)
+  - State fills: --hover / --active / --selected (amber-tinted) ; --line-strong (strong border)
+  - Elevation: --elevation-1..4  (light = soft midnight shadow ; dark = stronger shadow + hairline on overlays)
+  - Focus:     amber --ring ; amber-FILLED controls use ring + ring-offset-background ; neutral controls use ring/50 soft halo
+  - Radius:    rounded-md inner items · rounded-lg controls · rounded-xl containers · rounded-full pills/dots
+  - Motion:    150-300ms ; ease-out enter, ease-spring for toggles ; honors prefers-reduced-motion (global guard)
+  - RTL:       logical utilities (ps/pe · ms/me · start/end · border-s/e) ; directional icons use rtl:rotate-180
+*/
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary-deep: var(--primary-deep);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent-soft: var(--accent-soft);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-info: var(--info);
+  --color-info-foreground: var(--info-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --color-chart-1: var(--chart-1);
+  --color-chart-2: var(--chart-2);
+  --color-chart-3: var(--chart-3);
+  --color-chart-4: var(--chart-4);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-chart-7: var(--chart-7);
+  --color-chart-8: var(--chart-8);
+  --color-sidebar: var(--sidebar);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-ring: var(--sidebar-ring);
+
+  /* Layered surfaces, state fills & strong line — values resolve per theme in :root/.dark */
+  --color-surface-base: var(--surface-base);
+  --color-surface-raised: var(--surface-raised);
+  --color-surface-overlay: var(--surface-overlay);
+  --color-surface-sunken: var(--surface-sunken);
+  --color-hover: var(--hover);
+  --color-active: var(--active);
+  --color-selected: var(--selected);
+  --color-line-strong: var(--line-strong);
+  --color-amber-ink: var(--amber-ink);
+
+  /* Premium spring easing for toggles (ease-out / ease-in stay Tailwind defaults) */
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  /* Typography */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-display-sans), var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", monospace;
+  --font-arabic: var(--font-plex-arabic), var(--font-inter), sans-serif;
+
+  /* Radius — sharp, professional 6px */
+  --radius-sm: calc(var(--radius) - 2px);
+  --radius-md: calc(var(--radius) - 1px);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 2px);
+  --radius-2xl: calc(var(--radius) + 4px);
+
+  /* Elevation ramp — recipes live in :root/.dark so light & dark differ correctly */
+  --shadow-2xs: var(--elevation-1);
+  --shadow-xs: var(--elevation-1);
+  --shadow-sm: var(--elevation-1);
+  --shadow: var(--elevation-1);
+  --shadow-md: var(--elevation-3);
+  --shadow-lg: var(--elevation-3);
+  --shadow-xl: var(--elevation-4);
+  --shadow-2xl: var(--elevation-4);
+}
+
+:root {
+  --radius: 0.375rem; /* 6px */
+
+  --background: #fbfaf7; /* Ivory */
+  --foreground: #1c2733; /* Graphite */
+  --card: #ffffff; /* Cloud */
+  --card-foreground: #1c2733;
+  --popover: #ffffff;
+  --popover-foreground: #1c2733;
+
+  --primary: #0b1b2b; /* Midnight */
+  --primary-foreground: #fbfaf7;
+  --primary-deep: #061320; /* Deep Slate */
+
+  --secondary: #eef1f4; /* Mist */
+  --secondary-foreground: #1c2733;
+  --muted: #eef1f4;
+  --muted-foreground: #5a6675; /* Steel */
+
+  --accent: #e8a33d; /* Horizon Amber */
+  --accent-foreground: #0b1b2b;
+  --accent-soft: #f6d9a1; /* Soft Sunrise */
+
+  --success: #3f8f6b; /* Sage */
+  --success-foreground: #fbfaf7;
+  --info: #3b7ea1; /* Sky */
+  --info-foreground: #fbfaf7;
+  --warning: #d49019; /* Goldenrod */
+  --warning-foreground: #0b1b2b;
+  --destructive: #c0463a; /* Ember */
+  --destructive-foreground: #fbfaf7;
+
+  --border: #e4e7eb; /* Hairline */
+  --input: #e4e7eb;
+  --ring: #e8a33d; /* Amber focus ring */
+
+  /* Categorical chart palette — 8 fixed slots, warm/cool alternation.
+     Validated (OKLCH band, chroma floor, CVD separation, >=3:1 on card):
+     deeper "ink" takes on the Horizon families so series read rich, not washed. */
+  --chart-1: #a77601; /* amber ink — brand/primary series */
+  --chart-2: #01729f; /* sky ink */
+  --chart-3: #048f51; /* sage ink */
+  --chart-4: #7543a5; /* plum */
+  --chart-5: #c25518; /* clay */
+  --chart-6: #009390; /* teal */
+  --chart-7: #b34276; /* rose */
+  --chart-8: #2c50ad; /* indigo */
+
+  /* Sidebar = permanent Midnight chrome */
+  --sidebar: #0b1b2b;
+  --sidebar-foreground: #b8c0cb;
+  --sidebar-primary: #e8a33d;
+  --sidebar-primary-foreground: #0b1b2b;
+  --sidebar-accent: #061320;
+  --sidebar-accent-foreground: #fbfaf7;
+  --sidebar-border: #13293d;
+  --sidebar-ring: #e8a33d;
+
+  /* Layered surfaces */
+  --surface-base: #fbfaf7; /* page */
+  --surface-raised: #ffffff; /* card */
+  --surface-overlay: #ffffff; /* menus / dialogs */
+  --surface-sunken: #f3f5f7; /* wells: table header, input track */
+
+  /* State fills (replace scattered /10 /50 opacity hacks) */
+  --hover: color-mix(in oklab, var(--foreground) 5%, transparent);
+  --active: color-mix(in oklab, var(--foreground) 9%, transparent);
+  --selected: color-mix(in oklab, var(--accent) 14%, transparent);
+  --line-strong: #d3d8de; /* stronger hairline for inputs / dividers */
+  --amber-ink: #9a6713; /* readable amber text on a light amber wash */
+  --selection: #f6d9a1; /* accent-soft text selection */
+
+  /* Elevation — layered, soft midnight-tinted shadows (two-stop = premium depth) */
+  --elevation-1:
+    0 1px 2px 0 rgb(11 27 43 / 0.06),
+    0 1px 1px -0.5px rgb(11 27 43 / 0.04);
+  --elevation-2:
+    0 2px 4px -1px rgb(11 27 43 / 0.08),
+    0 1px 2px -1px rgb(11 27 43 / 0.06);
+  --elevation-3:
+    0 10px 30px -10px rgb(11 27 43 / 0.20),
+    0 4px 10px -6px rgb(11 27 43 / 0.12);
+  --elevation-4:
+    0 24px 56px -16px rgb(11 27 43 / 0.26),
+    0 8px 20px -10px rgb(11 27 43 / 0.16);
+
+  /* VIP accents — a luminous gold gradient for hero emphasis, a "machined" midnight
+     gradient for primary CTAs, and a glass edge-highlight for raised surfaces. */
+  --accent-gradient: linear-gradient(135deg, #f2bd63 0%, #e8a33d 48%, #d5891f 100%);
+  --primary-gradient: linear-gradient(180deg, #17324a 0%, #0b1b2b 58%, #061320 100%);
+  --edge-highlight: inset 0 1px 0 0 rgb(255 255 255 / 0.14);
+  --sheen-soft: linear-gradient(180deg, rgb(255 255 255 / 0.08), transparent 46%);
+}
+
+/* Dark "Midnight Horizon" — deep navy surfaces, ivory text, amber stays the one accent. */
+.dark {
+  --background: #081019;
+  --foreground: #e6ebf1;
+  --card: #0d1b29;
+  --card-foreground: #e6ebf1;
+  --popover: #0d1b29;
+  --popover-foreground: #e6ebf1;
+
+  --primary: #e8a33d;
+  --primary-foreground: #0b1b2b;
+  --primary-deep: #02060b;
+
+  --secondary: #15273a;
+  --secondary-foreground: #e6ebf1;
+  --muted: #15273a;
+  --muted-foreground: #93a4b7;
+
+  --accent: #e8a33d;
+  --accent-foreground: #0b1b2b;
+  --accent-soft: #5a4421;
+
+  --success: #4caa82;
+  --success-foreground: #04140d;
+  --info: #5197bd;
+  --info-foreground: #04131c;
+  --warning: #e0a52e;
+  --warning-foreground: #1a1102;
+  --destructive: #d65f53;
+  --destructive-foreground: #1a0503;
+
+  --border: #1d3147;
+  --input: #21374f;
+  --ring: #e8a33d;
+
+  /* Categorical chart palette — same 8 hue families, re-stepped for the dark card. */
+  --chart-1: #b98403; /* amber */
+  --chart-2: #0084b8; /* sky */
+  --chart-3: #18aa63; /* sage */
+  --chart-4: #8a58bc; /* plum */
+  --chart-5: #d6682f; /* clay */
+  --chart-6: #009390; /* teal */
+  --chart-7: #d56194; /* rose */
+  --chart-8: #3f65c4; /* indigo */
+
+  --sidebar: #060f18;
+  --sidebar-foreground: #aeb8c4;
+  --sidebar-primary: #e8a33d;
+  --sidebar-primary-foreground: #0b1b2b;
+  --sidebar-accent: #0d1b29;
+  --sidebar-accent-foreground: #e6ebf1;
+  --sidebar-border: #16293c;
+  --sidebar-ring: #e8a33d;
+
+  /* Layered surfaces — overlays read LIGHTER than cards so they lift in the dark */
+  --surface-base: #081019;
+  --surface-raised: #0d1b29;
+  --surface-overlay: #122236;
+  --surface-sunken: #0a1622;
+
+  /* State fills — light overlays on dark */
+  --hover: color-mix(in oklab, #ffffff 6%, transparent);
+  --active: color-mix(in oklab, #ffffff 10%, transparent);
+  --selected: color-mix(in oklab, var(--accent) 22%, transparent);
+  --line-strong: #2b425c;
+  --amber-ink: #f0c884; /* readable amber text on a dark amber wash */
+  --selection: #3a2f17;
+
+  /* Elevation — resting = layered dark shadow ; overlays add a hairline so they read raised */
+  --elevation-1:
+    0 1px 2px 0 rgb(0 0 0 / 0.32),
+    0 1px 1px -0.5px rgb(0 0 0 / 0.24);
+  --elevation-2: 0 2px 6px -1px rgb(0 0 0 / 0.42);
+  --elevation-3:
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    0 12px 30px -8px rgb(0 0 0 / 0.58),
+    0 4px 10px -6px rgb(0 0 0 / 0.4);
+  --elevation-4:
+    0 0 0 1px rgb(255 255 255 / 0.07),
+    0 28px 56px -14px rgb(0 0 0 / 0.68),
+    0 10px 22px -10px rgb(0 0 0 / 0.5);
+
+  /* VIP accents — dark theme: the machined "primary" gradient IS the amber (primary=amber). */
+  --accent-gradient: linear-gradient(135deg, #f3bd62 0%, #e8a33d 50%, #cf8a20 100%);
+  --primary-gradient: linear-gradient(180deg, #f3bb62 0%, #e8a33d 56%, #d38f1f 100%);
+  --edge-highlight: inset 0 1px 0 0 rgb(255 255 255 / 0.16);
+  --sheen-soft: linear-gradient(180deg, rgb(255 255 255 / 0.10), transparent 46%);
+}
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  html {
+    @apply font-sans;
+    font-size: 14px; /* dense enterprise base */
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+  h1, h2, h3, h4 {
+    @apply font-display;
+    letter-spacing: -0.02em;
+    font-feature-settings: "ss01" 1;
+  }
+  /* Tabular figures everywhere we use mono — banking-grade number alignment */
+  .font-mono {
+    font-feature-settings: "tnum" 1, "lnum" 1;
+  }
+  /* Arabic / RTL swaps the whole UI font */
+  [dir="rtl"] body {
+    font-family: var(--font-arabic);
+  }
+  /* Amber-tinted text selection — a small brand cue, works in both themes */
+  ::selection {
+    background: var(--selection);
+    color: var(--foreground);
+  }
+  /* Tabular figures for data cells/metrics without forcing the mono family */
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   Premium auth surfaces — decorative textures & entrance motion.
+   Plain CSS (used as className) so they survive Tailwind's utility pass.
+---------------------------------------------------------------------------- */
+
+/* Fine architectural grid for midnight brand panels, faded toward the edges */
+.bg-grid-faint {
+  background-image:
+    linear-gradient(to right, rgb(255 255 255 / 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(255 255 255 / 0.045) 1px, transparent 1px);
+  background-size: 48px 48px;
+  -webkit-mask-image: radial-gradient(
+    ellipse 80% 60% at 50% 35%,
+    #000 25%,
+    transparent 78%
+  );
+  mask-image: radial-gradient(ellipse 80% 60% at 50% 35%, #000 25%, transparent 78%);
+}
+
+/* Tactile film grain to kill banding across large gradients */
+.bg-noise {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@keyframes sunrise-breathe {
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: translateX(-50%) scale(1);
+  }
+  50% {
+    opacity: 0.78;
+    transform: translateX(-50%) scale(1.06);
+  }
+}
+.animate-sunrise-breathe {
+  animation: sunrise-breathe 9s ease-in-out infinite;
+}
+
+@keyframes rise-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-rise-in {
+  animation: rise-in 0.6s cubic-bezier(0.22, 0.68, 0.18, 1) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sunrise-breathe,
+  .animate-rise-in {
+    animation: none;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   Marketing system — premium motion, gradient surfaces & enterprise polish.
+   Plain CSS so it survives Tailwind's utility pass and is reusable everywhere.
+---------------------------------------------------------------------------- */
+
+/* Seamless logo / proof marquee (track is duplicated, so -50% loops cleanly) */
+@keyframes marquee-x {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+.animate-marquee {
+  animation: marquee-x var(--marquee-duration, 42s) linear infinite;
+}
+.group\/marquee:hover .animate-marquee {
+  animation-play-state: paused;
+}
+.marquee-mask {
+  -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+}
+
+/* Gentle ambient float for hero ornaments */
+@keyframes float-slow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-14px); }
+}
+.animate-float-slow {
+  animation: float-slow 8s ease-in-out infinite;
+}
+
+/* Slow conic spin for accent rings */
+@keyframes spin-slow {
+  to { transform: rotate(360deg); }
+}
+.animate-spin-slow {
+  animation: spin-slow 16s linear infinite;
+}
+
+/* Animated sweep across a gradient (text / borders) */
+@keyframes gradient-pan {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+/* Sunrise gradient text — for the one or two words that should sing */
+.text-gradient-sunrise {
+  background-image: linear-gradient(92deg, #e8763c 0%, #e8a33d 52%, #df6a2b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Premium gradient hairline ring — applied as a ::before overlay on cards */
+.ring-gradient {
+  position: relative;
+  isolation: isolate;
+}
+.ring-gradient::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(
+    145deg,
+    rgba(232, 163, 61, 0.55),
+    rgba(11, 27, 43, 0.08) 42%,
+    rgba(255, 255, 255, 0) 75%
+  );
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* Scroll-reveal — paired with the <Reveal> client wrapper */
+.reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 0.5s cubic-bezier(0.22, 0.68, 0.18, 1),
+    transform 0.5s cubic-bezier(0.22, 0.68, 0.18, 1);
+}
+.reveal[data-shown="true"] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee,
+  .animate-float-slow,
+  .animate-spin-slow {
+    animation: none;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+}
+
+/* ----------------------------------------------------------------------------
+   App system — premium loading shimmer & a global reduced-motion safety net.
+---------------------------------------------------------------------------- */
+
+/* Skeleton shimmer — a soft left-to-right sweep over a sunken track */
+@keyframes shimmer-sweep {
+  0% { background-position: -150% 0; }
+  100% { background-position: 250% 0; }
+}
+.shimmer {
+  background-color: var(--surface-sunken);
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in oklab, var(--foreground) 6%, transparent) 50%,
+    transparent 100%
+  );
+  background-size: 200% 100%;
+  background-repeat: no-repeat;
+  animation: shimmer-sweep 1.6s ease-in-out infinite;
+}
+
+/* Accessibility: collapse ALL motion app-wide, not just the named animations above. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

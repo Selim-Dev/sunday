@@ -1,0 +1,10 @@
+/** Derive a public-link slug from a form name (client-safe; user can still edit). */
+export function slugifyFormName(name: string): string {
+  return name
+    .toLowerCase()
+    .normalize("NFKD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60);
+}
