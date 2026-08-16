@@ -358,7 +358,16 @@ export function DataTable<TData>({
                   )}
                 >
                   {row.getVisibleCells().map((cell) => (
-                    <TableCell key={cell.id} className={compact ? "py-1" : "py-1.5"}>
+                    <TableCell
+                      key={cell.id}
+                      className={compact ? "py-1" : "py-1.5"}
+                      // Mirror the header's width so a sized column (e.g. the select
+                      // checkbox) resolves identically in both row groups.
+                      style={{
+                        width:
+                          cell.column.getSize() !== 150 ? cell.column.getSize() : undefined,
+                      }}
+                    >
                       {flexRender(cell.column.columnDef.cell, cell.getContext())}
                     </TableCell>
                   ))}
