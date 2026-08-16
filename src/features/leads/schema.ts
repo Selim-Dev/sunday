@@ -18,6 +18,8 @@ export const leadBaseSchema = z
     mobile: z.string().trim().optional(),
     status: z.enum(LEAD_STATUSES).default("new"),
     source: z.enum(LEAD_SOURCES),
+    /** Free-text detail captured only when `source` is "other". */
+    sourceOther: z.string().trim().max(120).optional(),
     ownerId: objectId.optional(),
 
     jobTitle: z.string().trim().optional(),
@@ -34,6 +36,10 @@ export const leadBaseSchema = z
   .refine((d) => Boolean(d.email) || Boolean(d.mobile), {
     message: "Either email or mobile is required",
     path: ["email"],
+  })
+  .refine((d) => d.source !== "other" || Boolean(d.sourceOther), {
+    message: "Please specify the source",
+    path: ["sourceOther"],
   });
 
 export const createLeadSchema = leadBaseSchema;
@@ -49,6 +55,7 @@ export const updateLeadSchema = z.object({
       email: z.union([z.string().trim().email(), z.literal("")]).optional(),
       mobile: z.string().trim().optional(),
       source: z.enum(LEAD_SOURCES).optional(),
+      sourceOther: z.string().trim().max(120).optional(),
       jobTitle: z.string().trim().optional(),
       city: z.string().trim().optional(),
       country: z.string().trim().optional(),

@@ -38,6 +38,9 @@ export async function notifyMentions(input: {
   const recipients = input.mentioned.filter((m) => String(m._id) !== input.actor.userId);
   if (!recipients.length) return;
   const target = await resolveMentionTarget(input.relatedType, input.relatedId);
+  // Pulling someone into a thread has to make the record readable for them —
+  // otherwise the notification lands on a record their scope hides (a 404).
+  await shareRecordWith(target, recipients);
   const snippet = stripMentions(input.body).slice(0, 140);
   await Promise.all(
     recipients.map((m) =>
@@ -54,6 +57,28 @@ export async function notifyMentions(input: {
 }
 
 const FALLBACK: MentionTarget = { recordName: "a record" };
+
+const TARGET_MODEL = { Lead, Contact, Account, Opportunity, Task } as const;
+
+/**
+ * Read-only grant: the mentioned users go on the record's `sharedWithIds`, which
+ * `scopeFilter`/`taskVisibleFilter` treat as visible. Writes stay owner-only —
+ * `guard`/`guardTask` still compare against `ownerId`/`assignedToId`.
+ */
+async function shareRecordWith(target: MentionTarget, users: MentionedUser[]): Promise<void> {
+  if (!target.relatedType || !target.relatedId) return;
+  const Model = TARGET_MODEL[target.relatedType];
+  if (!Model) return;
+  try {
+    await (Model as typeof Lead).updateOne(
+      { _id: new Types.ObjectId(target.relatedId) },
+      { $addToSet: { sharedWithIds: { $each: users.map((u) => u._id) } } },
+    );
+  } catch (err) {
+    // Best-effort, like the notification itself — never fail the note write.
+    console.error("[mentions] failed to share record", err);
+  }
+}
 
 /**
  * Resolves the record a mention notification should link to. Notes on an Activity

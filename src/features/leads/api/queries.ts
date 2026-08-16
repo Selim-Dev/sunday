@@ -2,7 +2,7 @@ import "server-only";
 import { Types } from "mongoose";
 import { connectDb } from "@/lib/db";
 import { serializeDoc } from "@/lib/serialize";
-import { baseQuery, scopeFilter } from "@/server/guard";
+import { baseQuery, canWriteRecord, scopeFilter } from "@/server/guard";
 import type { SessionUser } from "@/lib/rbac";
 import { Lead } from "@/features/leads/model/lead.model";
 import "@/features/auth/model/user.model";
@@ -116,7 +116,8 @@ export async function getLeadById(
     .populate("ownerId", "name")
     .populate("tagIds", "name color")
     .lean();
-  return doc ? toDTO(serializeDoc<RawLead>(doc)) : null;
+  if (!doc) return null;
+  return { ...toDTO(serializeDoc<RawLead>(doc)), readOnly: !(await canWriteRecord(user, "lead", doc)) };
 }
 
 export async function listLeadOptions(user: SessionUser): Promise<{ id: string; label: string }[]> {

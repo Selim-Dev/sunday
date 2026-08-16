@@ -3,7 +3,7 @@
 import { Types } from "mongoose";
 import { revalidatePath } from "next/cache";
 import { action } from "@/server/action-client";
-import { guard, scopeFilter } from "@/server/guard";
+import { guard, ownerScopeFilter } from "@/server/guard";
 import { assertApproved, getApprovalRules, requiresApproval } from "@/server/approval-gate";
 import { ActionError, NotFoundError } from "@/lib/errors";
 import { auditSnapshot, diffFields, writeAudit } from "@/lib/audit";
@@ -370,7 +370,7 @@ export const bulkUpdateOpportunities = action(bulkOpportunitySchema, async ({ in
   const ids = input.ids.map((id) => new Types.ObjectId(id));
   // Constrain to records within the caller's access scope so a bulk op can never
   // touch rows the user couldn't edit individually.
-  const scope = await scopeFilter(user, "opportunity");
+  const scope = await ownerScopeFilter(user, "opportunity");
   const match = { _id: { $in: ids }, isDeleted: false, ...scope } as Record<string, unknown>;
   const me = new Types.ObjectId(user.userId);
   let modified = 0;

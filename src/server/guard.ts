@@ -22,8 +22,11 @@ export const teamMemberIds = cache(async (user: SessionUser): Promise<Types.Obje
   return ids.length ? ids : [self];
 });
 
-/** Produce the Mongo scope filter for a list query based on the user's scope for a module. */
-export async function scopeFilter(
+/**
+ * Ownership scope alone — the filter a *write* may act on. Bulk mutations match
+ * on this so they can never reach a record the caller merely has read access to.
+ */
+export async function ownerScopeFilter(
   user: SessionUser,
   module: ModuleKey,
 ): Promise<Record<string, unknown>> {
@@ -33,6 +36,23 @@ export async function scopeFilter(
   return { ownerId: new Types.ObjectId(user.userId) };
 }
 
+/**
+ * The read scope: ownership, widened by the read-only grants in `sharedWithIds`
+ * (an @mention shares the record with the mentioned user).
+ *
+ * The disjunction is wrapped in `$and` rather than returned as a bare `$or`:
+ * callers spread this into a filter that may carry its own `$or` (search
+ * terms), and a top-level key collision would silently drop the scope.
+ */
+export async function scopeFilter(
+  user: SessionUser,
+  module: ModuleKey,
+): Promise<Record<string, unknown>> {
+  const owned = await ownerScopeFilter(user, module);
+  if (!Object.keys(owned).length) return {}; // "all" scope — nothing to widen
+  return { $and: [{ $or: [owned, { sharedWithIds: new Types.ObjectId(user.userId) }] }] };
+}
+
 /** The canonical list query: soft-delete filter + access scope + caller's extra filters. */
 export async function baseQuery(
   user: SessionUser,
@@ -40,6 +60,28 @@ export async function baseQuery(
   extra: Record<string, unknown> = {},
 ): Promise<Record<string, unknown>> {
   return { isDeleted: false, ...(await scopeFilter(user, module)), ...extra };
+}
+
+/**
+ * May the caller mutate this record? Mirrors `guard`/`guardTask` without
+ * throwing, so a detail view can hide write affordances on a record that is
+ * only visible through a share — an @mention grants read access, never write.
+ */
+export async function canWriteRecord(
+  user: SessionUser,
+  module: ModuleKey,
+  record: { ownerId?: unknown; assignedToId?: unknown },
+): Promise<boolean> {
+  const scope = scopeFor(user.permissions, module) ?? "own";
+  if (scope === "all") return true;
+
+  // Tasks also key on the assignee — an assignee acts on a task they don't own.
+  const holders = [record.ownerId, ...(module === "task" ? [record.assignedToId] : [])]
+    .filter(Boolean)
+    .map((v) => String((v as { _id?: unknown })?._id ?? v));
+  if (scope === "own") return holders.includes(user.userId);
+  const ids = (await teamMemberIds(user)).map(String);
+  return holders.some((h) => ids.includes(h));
 }
 
 /** Assert the user may perform `action` on `module` (and, if given, on this owned record). */

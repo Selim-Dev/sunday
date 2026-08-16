@@ -11,6 +11,7 @@ export type LeadDTO = {
   mobile?: string;
   status: LeadStatus;
   source: LeadSource;
+  sourceOther?: string;
   jobTitle?: string;
   city?: string;
   country?: string;
@@ -28,6 +29,8 @@ export type LeadDTO = {
   ownerId: string;
   tags?: { id: string; name: string; color: string }[];
   isDeleted?: boolean;
+  /** Visible through a share (an @mention) but outside the caller's write scope. */
+  readOnly?: boolean;
   convertedAccountId?: string;
   convertedContactId?: string;
   convertedOpportunityId?: string;

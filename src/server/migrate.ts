@@ -34,6 +34,35 @@ const MODELS = {
   Favorite, Attachment, PasswordResetToken, Setting,
 };
 
+const SHAREABLE = { Lead, Contact, Account, Opportunity, Task } as const;
+
+/**
+ * Backfill for mention sharing: every commentMention notification raised before
+ * `sharedWithIds` existed points at a record its recipient may not be scoped to
+ * see, so the notification dead-ends on a 404. Re-grant those reads.
+ */
+async function backfillMentionShares() {
+  const mentions = await Notification.find({
+    type: "commentMention",
+    relatedType: { $in: Object.keys(SHAREABLE) as (keyof typeof SHAREABLE)[] },
+    relatedId: { $ne: null },
+  })
+    .select("userId relatedType relatedId")
+    .lean();
+
+  let granted = 0;
+  for (const n of mentions) {
+    const Model = SHAREABLE[n.relatedType as keyof typeof SHAREABLE];
+    if (!Model) continue;
+    const res = await (Model as typeof Lead).updateOne(
+      { _id: n.relatedId },
+      { $addToSet: { sharedWithIds: n.userId } },
+    );
+    if (res.modifiedCount) granted++;
+  }
+  console.log(`Mention shares backfilled: ${granted} new grant(s) over ${mentions.length} mention(s).`);
+}
+
 async function migrate() {
   await connectDb();
   console.log("Connected. Syncing indexes (non-destructive)…");
@@ -50,6 +79,9 @@ async function migrate() {
     else console.error(`  ✗ ${name}:`, r.reason);
   }
   console.log(`Indexes synced for ${ok}/${results.length} models. ✅`);
+
+  await backfillMentionShares();
+
   await mongoose.disconnect();
   process.exit(results.every((r) => r.status === "fulfilled") ? 0 : 1);
 }

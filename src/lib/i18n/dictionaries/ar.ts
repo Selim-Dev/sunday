@@ -116,6 +116,8 @@ export const ar: Dictionary = {
     checkFields: "من فضلك راجِع الحقول المحدّدة.",
     duplicateWarning: "قد يوجد سجل بهذا البريد الإلكتروني أو رقم الجوال بالفعل:",
     locked: "مقفل",
+    sharedWithYou: "تمت مشاركته معك",
+    sharedReadOnly: "تمت الإشارة إليك في هذا السجل — للعرض فقط.",
     saved: "تم الحفظ",
     density: "الكثافة",
     columns: "الأعمدة",
@@ -147,6 +149,9 @@ export const ar: Dictionary = {
     archiveConfirm: "{name} — يمكنك استعادته لاحقًا من عرض المؤرشف.",
     statusChanged: "تم تحديث الحالة",
     createOpportunity: "إنشاء فرصة",
+    description: "وصف العميل المحتمل",
+    sourceOther: "حدّد المصدر",
+    sourceOtherPlaceholder: "مثال: معرض تجاري، بودكاست، زيارة مباشرة",
   },
   tasks: {
     myTasks: "مهامي",

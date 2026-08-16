@@ -4,7 +4,7 @@ import { startOfDay, endOfDay } from "date-fns";
 import { connectDb } from "@/lib/db";
 import { serializeDoc } from "@/lib/serialize";
 import { scopeFor, type SessionUser } from "@/lib/rbac";
-import { teamMemberIds } from "@/server/guard";
+import { canWriteRecord, teamMemberIds } from "@/server/guard";
 import { Task } from "@/features/tasks/model/task.model";
 import "@/features/auth/model/user.model";
 import type { TaskBucket, TaskDTO, TaskListResult } from "@/features/tasks/types";
@@ -30,16 +30,23 @@ function toDTO(raw: RawTask): TaskDTO {
  * Task scope deviation: visibility keys on `assignedToId` (the assignee), but a
  * task's creator/owner (`ownerId`) must also be able to see a task they own even
  * when it is assigned to someone else — mirroring guardTask's edit permission.
+ * `sharedWithIds` adds the read-only grants an @mention hands out.
+ *
+ * Wrapped in `$and` so a caller's own top-level `$or` can't collide with (and
+ * silently erase) the scope.
  */
 export async function taskVisibleFilter(user: SessionUser): Promise<Record<string, unknown>> {
   const scope = scopeFor(user.permissions, "task") ?? "own";
   if (scope === "all") return {};
+  const uid = new Types.ObjectId(user.userId);
+  const or: Record<string, unknown>[] = [{ sharedWithIds: uid }];
   if (scope === "team") {
     const ids = await teamMemberIds(user);
-    return { $or: [{ assignedToId: { $in: ids } }, { ownerId: { $in: ids } }] };
+    or.push({ assignedToId: { $in: ids } }, { ownerId: { $in: ids } });
+  } else {
+    or.push({ assignedToId: uid }, { ownerId: uid });
   }
-  const uid = new Types.ObjectId(user.userId);
-  return { $or: [{ assignedToId: uid }, { ownerId: uid }] };
+  return { $and: [{ $or: or }] };
 }
 
 export async function listTasks(
@@ -95,7 +102,8 @@ export async function getTaskById(user: SessionUser, id: string): Promise<TaskDT
   if (!Types.ObjectId.isValid(id)) return null;
   const filter: Record<string, unknown> = { _id: new Types.ObjectId(id), isDeleted: false, ...(await taskVisibleFilter(user)) };
   const doc = await Task.findOne(filter).populate("assignedToId", "name").lean();
-  return doc ? toDTO(serializeDoc<RawTask>(doc)) : null;
+  if (!doc) return null;
+  return { ...toDTO(serializeDoc<RawTask>(doc)), readOnly: !(await canWriteRecord(user, "task", doc)) };
 }
 
 export async function listTasksForRecord(relatedType: string, relatedId: string): Promise<TaskDTO[]> {

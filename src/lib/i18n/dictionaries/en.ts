@@ -114,6 +114,8 @@ export const en = {
     checkFields: "Please review the highlighted fields.",
     duplicateWarning: "A record with this email or mobile may already exist:",
     locked: "Locked",
+    sharedWithYou: "Shared with you",
+    sharedReadOnly: "You were mentioned on this record — view only.",
     saved: "Saved",
     density: "Density",
     columns: "Columns",
@@ -145,6 +147,9 @@ export const en = {
     archiveConfirm: "{name} — you can restore it later from the Archived view.",
     statusChanged: "Status updated",
     createOpportunity: "Create opportunity",
+    description: "Lead Description",
+    sourceOther: "Specify source",
+    sourceOtherPlaceholder: "e.g. Trade show, podcast, walk-in",
   },
   tasks: {
     myTasks: "My tasks",

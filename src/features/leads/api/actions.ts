@@ -3,7 +3,7 @@
 import { Types } from "mongoose";
 import { revalidatePath } from "next/cache";
 import { action } from "@/server/action-client";
-import { guard, scopeFilter } from "@/server/guard";
+import { guard, ownerScopeFilter } from "@/server/guard";
 import { assertApproved, getApprovalRules } from "@/server/approval-gate";
 import { ActionError, NotFoundError } from "@/lib/errors";
 import { auditSnapshot, diffFields, writeAudit } from "@/lib/audit";
@@ -35,6 +35,7 @@ const LEAD_WATCHED_FIELDS = [
   "email",
   "mobile",
   "source",
+  "sourceOther",
   "jobTitle",
   "city",
   "country",
@@ -63,6 +64,7 @@ export const createLead = action(createLeadSchema, async ({ input, user }) => {
     mobile: input.mobile || undefined,
     status: input.status,
     source: input.source,
+    sourceOther: input.source === "other" ? input.sourceOther : undefined,
     jobTitle: input.jobTitle,
     city: input.city,
     country: input.country,
@@ -127,12 +129,17 @@ export const updateLead = action(updateLeadSchema, async ({ input, user }) => {
     serializeDoc<Record<string, unknown>>(lead.toObject()),
     LEAD_WATCHED_FIELDS,
   );
+  // `sourceOther` only means anything while the source is "other" — drop it when the
+  // source moves away, so a stale detail can't linger on the record.
+  const nextSource = input.patch.source ?? lead.source;
   Object.assign(lead, {
     ...input.patch,
     nextFollowUpAt:
       input.patch.nextFollowUpAt !== undefined
         ? toDate(input.patch.nextFollowUpAt)
         : lead.nextFollowUpAt,
+    sourceOther:
+      nextSource === "other" ? (input.patch.sourceOther ?? lead.sourceOther) : undefined,
     updatedById: new Types.ObjectId(user.userId),
   });
   const rescored = computeLeadScore(lead);
@@ -303,7 +310,7 @@ export const bulkUpdateLeads = action(bulkLeadSchema, async ({ input, user }) =>
   const ids = input.ids.map((id) => new Types.ObjectId(id));
   // Constrain to records within the caller's access scope so a bulk op can never
   // touch rows the user couldn't edit individually.
-  const scope = await scopeFilter(user, "lead");
+  const scope = await ownerScopeFilter(user, "lead");
   const match = { _id: { $in: ids }, isDeleted: false, ...scope } as Record<string, unknown>;
   const me = new Types.ObjectId(user.userId);
   let modified = 0;

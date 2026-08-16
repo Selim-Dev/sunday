@@ -2,7 +2,7 @@ import "server-only";
 import { Types } from "mongoose";
 import { connectDb } from "@/lib/db";
 import { serializeDoc } from "@/lib/serialize";
-import { baseQuery, scopeFilter } from "@/server/guard";
+import { baseQuery, canWriteRecord, scopeFilter } from "@/server/guard";
 import type { SessionUser } from "@/lib/rbac";
 import { Opportunity } from "@/features/opportunities/model/opportunity.model";
 import "@/features/accounts/model/account.model";
@@ -128,5 +128,9 @@ export async function getOpportunityById(user: SessionUser, id: string): Promise
   if (!Types.ObjectId.isValid(id)) return null;
   const filter = { _id: new Types.ObjectId(id), ...(await scopeFilter(user, "opportunity")) };
   const doc = await Opportunity.findOne(filter).populate(POPULATE as never).populate("tagIds", "name color").lean();
-  return doc ? toDTO(serializeDoc<RawOpp>(doc)) : null;
+  if (!doc) return null;
+  return {
+    ...toDTO(serializeDoc<RawOpp>(doc)),
+    readOnly: !(await canWriteRecord(user, "opportunity", doc)),
+  };
 }

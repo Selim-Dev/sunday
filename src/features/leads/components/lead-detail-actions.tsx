@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Archive, ChevronDown, Pencil, RotateCcw } from "lucide-react";
 import { useT } from "@/lib/i18n/provider";
+import { ReadOnlyBadge } from "@/components/shared/read-only-badge";
 import { Can } from "@/components/shared/can";
 import { ReassignDialog } from "@/components/shared/reassign-dialog";
 import { parseApprovalGate, type ApprovalGatePayload } from "@/features/approvals/gate";
@@ -75,6 +76,10 @@ export function LeadDetailActions({ lead }: { lead: LeadDTO }) {
       }
     });
   }
+
+  // Reached through a share (an @mention): read access only, so every write
+  // action below would be rejected server-side.
+  if (lead.readOnly) return <ReadOnlyBadge />;
 
   if (lead.isDeleted) {
     return (

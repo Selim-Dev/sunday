@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Check, ChevronDown, Pencil, Trash2 } from "lucide-react";
 import { useT } from "@/lib/i18n/provider";
+import { ReadOnlyBadge } from "@/components/shared/read-only-badge";
 import { Can } from "@/components/shared/can";
 import { Button } from "@/components/ui/button";
 import {
@@ -59,6 +60,10 @@ export function TaskDetailActions({ task }: { task: TaskDTO }) {
       else router.push("/tasks");
     });
   }
+
+  // Reached through a share (an @mention): read access only, so every write
+  // action below would be rejected server-side.
+  if (task.readOnly) return <ReadOnlyBadge />;
 
   return (
     <div className="flex flex-wrap items-center gap-2">

@@ -130,7 +130,14 @@ export async function LeadDetail({
           <FieldRow label={dict.common.contact} value={lead.contactPerson} />
           <FieldRow label={dict.auth.email} value={lead.email} />
           <FieldRow label={dict.common.mobile} value={lead.mobile} />
-          <FieldRow label={dict.common.source} value={humanize(lead.source)} />
+          <FieldRow
+            label={dict.common.source}
+            value={
+              lead.source === "other" && lead.sourceOther
+                ? `${humanize(lead.source)} — ${lead.sourceOther}`
+                : humanize(lead.source)
+            }
+          />
           <FieldRow label={dict.common.industry} value={lead.industry} />
           <FieldRow label={dict.common.city} value={lead.city} />
           <FieldRow label={dict.common.value} value={fmt.money(lead.estimatedValue)} />
@@ -145,7 +152,7 @@ export async function LeadDetail({
         <Card>
           <CardContent className="space-y-2 pt-5">
             <span className="text-muted-foreground text-[11px] tracking-wide uppercase">
-              {dict.common.notes}
+              {dict.leads.description}
             </span>
             <p className="text-sm whitespace-pre-wrap">{lead.qualificationNotes}</p>
           </CardContent>

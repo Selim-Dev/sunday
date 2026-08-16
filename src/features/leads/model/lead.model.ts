@@ -17,6 +17,8 @@ const leadSchema = new Schema(
     mobile: { type: String, trim: true },
     status: { type: String, enum: LEAD_STATUSES, default: "new", required: true, index: true },
     source: { type: String, enum: LEAD_SOURCES, required: true },
+    // Free-text detail, only ever set while `source` is "other".
+    sourceOther: { type: String, trim: true },
 
     jobTitle: String,
     city: String,

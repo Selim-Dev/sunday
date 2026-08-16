@@ -18,6 +18,8 @@ export type AccountDTO = {
   ownerId: string;
   tags?: { id: string; name: string; color: string }[];
   isDeleted?: boolean;
+  /** Visible through a share (an @mention) but outside the caller's write scope. */
+  readOnly?: boolean;
   contactsCount?: number;
   openOpportunitiesCount?: number;
   lastActivityAt?: string;

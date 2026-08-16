@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Archive, ChevronDown, Pencil, RotateCcw, Trophy, XCircle } from "lucide-react";
 import { useT } from "@/lib/i18n/provider";
+import { ReadOnlyBadge } from "@/components/shared/read-only-badge";
 import { Can } from "@/components/shared/can";
 import { ReassignDialog } from "@/components/shared/reassign-dialog";
 import { Button } from "@/components/ui/button";
@@ -131,6 +132,10 @@ export function OpportunityDetailActions({ opportunity }: { opportunity: Opportu
       }
     });
   }
+
+  // Reached through a share (an @mention): read access only, so every write
+  // action below would be rejected server-side.
+  if (opportunity.readOnly) return <ReadOnlyBadge />;
 
   if (opportunity.isDeleted) {
     return (

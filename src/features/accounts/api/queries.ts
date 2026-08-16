@@ -2,7 +2,7 @@ import "server-only";
 import { Types } from "mongoose";
 import { connectDb } from "@/lib/db";
 import { serializeDoc } from "@/lib/serialize";
-import { baseQuery, scopeFilter } from "@/server/guard";
+import { baseQuery, canWriteRecord, scopeFilter } from "@/server/guard";
 import type { SessionUser } from "@/lib/rbac";
 import { Account } from "@/features/accounts/model/account.model";
 import { Contact } from "@/features/contacts/model/contact.model";
@@ -109,7 +109,11 @@ export async function getAccountById(user: SessionUser, id: string): Promise<Acc
   if (!Types.ObjectId.isValid(id)) return null;
   const filter = { _id: new Types.ObjectId(id), ...(await scopeFilter(user, "account")) };
   const doc = await Account.findOne(filter).populate("ownerId", "name").populate("tagIds", "name color").lean();
-  return doc ? toDTO(serializeDoc<RawAccount>(doc)) : null;
+  if (!doc) return null;
+  return {
+    ...toDTO(serializeDoc<RawAccount>(doc)),
+    readOnly: !(await canWriteRecord(user, "account", doc)),
+  };
 }
 
 export async function listAccountOptions(user: SessionUser): Promise<Option[]> {

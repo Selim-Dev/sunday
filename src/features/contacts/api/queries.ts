@@ -2,7 +2,7 @@ import "server-only";
 import { Types } from "mongoose";
 import { connectDb } from "@/lib/db";
 import { serializeDoc } from "@/lib/serialize";
-import { baseQuery, scopeFilter } from "@/server/guard";
+import { baseQuery, canWriteRecord, scopeFilter } from "@/server/guard";
 import type { SessionUser } from "@/lib/rbac";
 import { Contact } from "@/features/contacts/model/contact.model";
 import "@/features/accounts/model/account.model";
@@ -114,7 +114,11 @@ export async function getContactById(user: SessionUser, id: string): Promise<Con
     .populate("accountId", "name")
     .populate("tagIds", "name color")
     .lean();
-  return doc ? toDTO(serializeDoc<RawContact>(doc)) : null;
+  if (!doc) return null;
+  return {
+    ...toDTO(serializeDoc<RawContact>(doc)),
+    readOnly: !(await canWriteRecord(user, "contact", doc)),
+  };
 }
 
 export type ContactDuplicate = { id: string; fullName: string; email?: string; mobile?: string };

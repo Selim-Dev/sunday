@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { Archive, ChevronDown, Pencil, RotateCcw } from "lucide-react";
 import { useT } from "@/lib/i18n/provider";
+import { ReadOnlyBadge } from "@/components/shared/read-only-badge";
 import { Can } from "@/components/shared/can";
 import { ReassignDialog } from "@/components/shared/reassign-dialog";
 import { MergeDialog } from "@/components/shared/merge-dialog";
@@ -65,6 +66,10 @@ export function AccountDetailActions({ account }: { account: AccountDTO }) {
       }
     });
   }
+
+  // Reached through a share (an @mention): read access only, so every write
+  // action below would be rejected server-side.
+  if (account.readOnly) return <ReadOnlyBadge />;
 
   if (account.isDeleted) {
     return (

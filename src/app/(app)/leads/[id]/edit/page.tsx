@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/server/session";
 import { getLeadById } from "@/features/leads/api/queries";
 import { getDictionary, getLocale } from "@/lib/i18n";
@@ -14,6 +14,8 @@ export default async function EditLeadPage({
   const user = await requireUser();
   const lead = await getLeadById(user, id);
   if (!lead) notFound();
+  // Read-only via a share (an @mention) — the form would only fail on save.
+  if (lead.readOnly) redirect(`/leads/${id}`);
 
   const dict = getDictionary(await getLocale());
   return (

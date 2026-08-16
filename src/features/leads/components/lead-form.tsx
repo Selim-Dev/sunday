@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { Controller, useForm } from "react-hook-form";
+import { Controller, useForm, useWatch } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
@@ -98,6 +98,7 @@ export function LeadForm({ lead }: { lead?: LeadDTO }) {
     control,
     handleSubmit,
     setError,
+    setValue,
     formState: { errors },
   } = useForm<FormValues>({
     resolver: zodResolver(createLeadSchema),
@@ -109,6 +110,7 @@ export function LeadForm({ lead }: { lead?: LeadDTO }) {
       mobile: lead?.mobile ?? "",
       status: lead?.status ?? "new",
       source: lead?.source ?? "website",
+      sourceOther: lead?.sourceOther ?? "",
       priority: lead?.priority,
       estimatedValue: lead?.estimatedValue ?? "",
       city: lead?.city ?? "",
@@ -119,6 +121,8 @@ export function LeadForm({ lead }: { lead?: LeadDTO }) {
   });
 
   const pending = create.isPending || update.isPending;
+  // Reveals the free-text detail field; "other" carries no meaning on its own.
+  const sourceIsOther = useWatch({ control, name: "source" }) === "other";
 
   async function onSubmit(values: FormValues) {
     setFormError(null);
@@ -175,9 +179,17 @@ export function LeadForm({ lead }: { lead?: LeadDTO }) {
               control={control}
               name="source"
               render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
+                <Select
+                  value={field.value}
+                  onValueChange={(v) => {
+                    field.onChange(v);
+                    // Drop any detail typed under a previous "other" selection so a
+                    // stale value can't be submitted with a concrete source.
+                    if (v !== "other") setValue("sourceOther", "");
+                  }}
+                >
                   <SelectTrigger className="w-full" {...cp}>
-                    <SelectValue />
+                    <SelectValue>{(v: string) => humanize(v)}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {LEAD_SOURCES.map((s) => (
@@ -199,7 +211,7 @@ export function LeadForm({ lead }: { lead?: LeadDTO }) {
               render={({ field }) => (
                 <Select value={field.value} onValueChange={field.onChange}>
                   <SelectTrigger className="w-full" {...cp}>
-                    <SelectValue />
+                    <SelectValue>{(v: string) => t(`status.lead.${v}`)}</SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {LEAD_STATUSES.map((s) => (
@@ -213,6 +225,19 @@ export function LeadForm({ lead }: { lead?: LeadDTO }) {
             />
           )}
         </Field>
+        {sourceIsOther && (
+          <Field
+            label={t("leads.sourceOther")}
+            error={err("sourceOther")}
+            className="sm:col-span-2"
+          >
+            <Input
+              {...register("sourceOther")}
+              placeholder={t("leads.sourceOtherPlaceholder")}
+              autoFocus
+            />
+          </Field>
+        )}
       </Section>
 
       <Section title={t("common.contact")}>
@@ -239,7 +264,9 @@ export function LeadForm({ lead }: { lead?: LeadDTO }) {
               render={({ field }) => (
                 <Select value={field.value ?? ""} onValueChange={field.onChange}>
                   <SelectTrigger className="w-full" {...cp}>
-                    <SelectValue placeholder={t("common.none")} />
+                    <SelectValue placeholder={t("common.none")}>
+                      {(v: string) => (v ? t(`status.priority.${v}`) : t("common.none"))}
+                    </SelectValue>
                   </SelectTrigger>
                   <SelectContent>
                     {PRIORITIES.map((p) => (
@@ -262,7 +289,11 @@ export function LeadForm({ lead }: { lead?: LeadDTO }) {
         <Field label={t("common.industry")} error={err("industry")}>
           <Input {...register("industry")} />
         </Field>
-        <Field label={t("common.notes")} error={err("qualificationNotes")} className="sm:col-span-2">
+        <Field
+          label={t("leads.description")}
+          error={err("qualificationNotes")}
+          className="sm:col-span-2"
+        >
           <Textarea rows={3} {...register("qualificationNotes")} />
         </Field>
       </Section>

@@ -69,7 +69,7 @@ export const HISTORY_FIELD_META: Record<string, { labelKey: string; kind: Histor
   contactPerson: { labelKey: "common.contact", kind: "text" },
   nextFollowUpAt: { labelKey: "common.followUp", kind: "date" },
   interestLevel: { labelKey: "audit.fields.interestLevel", kind: "enum" },
-  qualificationNotes: { labelKey: "audit.fields.qualificationNotes", kind: "text" },
+  qualificationNotes: { labelKey: "leads.description", kind: "text" },
   expectedRequirement: { labelKey: "audit.fields.expectedRequirement", kind: "text" },
   scoreBand: { labelKey: "audit.fields.scoreBand", kind: "enum" },
   lostReason: { labelKey: "common.lostReason", kind: "text" },

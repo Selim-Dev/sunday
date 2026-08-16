@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/server/session";
 import { getTaskById } from "@/features/tasks/api/queries";
 import { getDictionary, getLocale } from "@/lib/i18n";
@@ -14,6 +14,8 @@ export default async function EditTaskPage({
   const user = await requireUser();
   const task = await getTaskById(user, id);
   if (!task) notFound();
+  // Read-only via a share (an @mention) — the form would only fail on save.
+  if (task.readOnly) redirect(`/tasks/${id}`);
 
   const dict = getDictionary(await getLocale());
   return (

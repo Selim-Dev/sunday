@@ -1,4 +1,4 @@
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { requireUser } from "@/server/session";
 import { getContactById } from "@/features/contacts/api/queries";
 import { getDictionary, getLocale } from "@/lib/i18n";
@@ -14,6 +14,8 @@ export default async function EditContactPage({
   const user = await requireUser();
   const contact = await getContactById(user, id);
   if (!contact) notFound();
+  // Read-only via a share (an @mention) — the form would only fail on save.
+  if (contact.readOnly) redirect(`/contacts/${id}`);
 
   const dict = getDictionary(await getLocale());
   return (
