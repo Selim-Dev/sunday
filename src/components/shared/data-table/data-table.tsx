@@ -10,14 +10,7 @@ import {
   type SortingState,
   type VisibilityState,
 } from "@tanstack/react-table";
-import {
-  ChevronLeft,
-  ChevronRight,
-  Rows2,
-  Rows3,
-  Settings2,
-  X,
-} from "lucide-react";
+import { ChevronLeft, ChevronRight, Settings2, X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/provider";
 import { humanize } from "@/lib/humanize";
@@ -70,7 +63,7 @@ export type DataTableProps<TData> = {
   onRowClick?: (row: TData) => void;
   getRowId?: (row: TData) => string;
   emptyState?: React.ReactNode;
-  /** Stable id enabling density + column-visibility persistence and the controls cluster. */
+  /** Stable id enabling column-visibility persistence and the controls cluster. */
   tableId?: string;
   /** When provided (with getRowId), rows become selectable and this renders the bulk bar. */
   bulkActions?: (ctx: BulkActionContext<TData>) => React.ReactNode;
@@ -100,28 +93,17 @@ export function DataTable<TData>({
 
   const [rowSelection, setRowSelection] = useState<RowSelectionState>({});
   const [columnVisibility, setColumnVisibility] = useState<VisibilityState>({});
-  const [compact, setCompact] = useState(false);
 
-  // Restore persisted density + column visibility.
+  // Restore persisted column visibility.
   useEffect(() => {
     if (!tableId) return;
     try {
-      const d = localStorage.getItem(`dt:${tableId}:density`);
-      if (d) setCompact(d === "compact");
       const c = localStorage.getItem(`dt:${tableId}:cols`);
       if (c) setColumnVisibility(JSON.parse(c) as VisibilityState);
     } catch {
       /* ignore */
     }
   }, [tableId]);
-
-  function persistDensity(next: boolean) {
-    setCompact(next);
-    if (tableId)
-      try {
-        localStorage.setItem(`dt:${tableId}:density`, next ? "compact" : "normal");
-      } catch {}
-  }
 
   function persistVisibility(next: VisibilityState) {
     setColumnVisibility(next);
@@ -231,15 +213,6 @@ export function DataTable<TData>({
     <div className="flex flex-col">
       {showControls && (
         <div className="mb-2 flex items-center justify-end gap-1.5">
-          <Button
-            variant="outline"
-            size="icon-sm"
-            onClick={() => persistDensity(!compact)}
-            aria-label={t("common.density")}
-            title={t("common.density")}
-          >
-            {compact ? <Rows3 className="size-4" /> : <Rows2 className="size-4" />}
-          </Button>
           <DropdownMenu>
             <DropdownMenuTrigger
               render={
@@ -328,7 +301,7 @@ export function DataTable<TData>({
               Array.from({ length: Math.min(pageSize, 8) }).map((_, i) => (
                 <TableRow key={`sk-${i}`} className="hover:bg-transparent">
                   {Array.from({ length: colCount }).map((__, j) => (
-                    <TableCell key={`sk-${i}-${j}`} className={compact ? "h-8" : "h-10"}>
+                    <TableCell key={`sk-${i}-${j}`} className="h-10">
                       <Skeleton className="h-4 w-full max-w-[140px]" />
                     </TableCell>
                   ))}
@@ -350,17 +323,20 @@ export function DataTable<TData>({
                     onRowClick?.(row.original);
                   }}
                   className={cn(
-                    "group/row relative",
-                    compact ? "h-8" : "h-10",
+                    "group/row h-10",
                     onRowClick && "cursor-pointer",
                     // Left-edge amber scan indicator: appears on hover and selection.
-                    "before:bg-accent before:absolute before:inset-y-0 before:inset-s-0 before:w-0.5 before:opacity-0 before:transition-opacity before:duration-150 hover:before:opacity-100 data-[state=selected]:before:opacity-100",
+                    // It hangs off the first CELL, never the <tr>: a ::before on a
+                    // table row gets wrapped in an anonymous table cell, which shifts
+                    // every column one slot right of its header.
+                    "[&>td:first-child]:relative [&>td:first-child]:before:absolute [&>td:first-child]:before:inset-y-0 [&>td:first-child]:before:inset-s-0 [&>td:first-child]:before:w-0.5 [&>td:first-child]:before:bg-accent [&>td:first-child]:before:opacity-0 [&>td:first-child]:before:transition-opacity [&>td:first-child]:before:duration-150 [&>td:first-child]:before:content-['']",
+                    "hover:[&>td:first-child]:before:opacity-100 data-[state=selected]:[&>td:first-child]:before:opacity-100",
                   )}
                 >
                   {row.getVisibleCells().map((cell) => (
                     <TableCell
                       key={cell.id}
-                      className={compact ? "py-1" : "py-1.5"}
+                      className="py-1.5"
                       // Mirror the header's width so a sized column (e.g. the select
                       // checkbox) resolves identically in both row groups.
                       style={{
