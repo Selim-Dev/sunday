@@ -67,12 +67,14 @@ export function AppShell({
         {t("common.skipToContent")}
       </a>
       {/* Fixed-height shell: the sidebar and topbar stay put while only the
-          main region scrolls. A page-level scroll would let the sticky sidebar
-          detach at the bottom, leaving a gap below the account footer. */}
-      <div className="flex h-svh overflow-hidden">
+          main region scrolls. Pinning it with `fixed inset-0` (rather than a
+          `h-svh` block in normal flow) keeps the document itself unscrollable,
+          so reaching the end of the main region can't drag the whole shell up
+          and leave a gap below the account footer. */}
+      <div className="fixed inset-0 flex overflow-hidden">
         <aside
           className={cn(
-            "bg-sidebar hidden h-svh shrink-0 md:block",
+            "bg-sidebar hidden h-full shrink-0 md:block",
             mounted && "transition-[width] duration-300 ease-out",
             collapsed ? "w-18" : "w-60",
           )}
@@ -88,7 +90,9 @@ export function AppShell({
           <main
             id="main-content"
             tabIndex={-1}
-            className="min-h-0 flex-1 overflow-y-auto outline-none"
+            // `overscroll-contain` stops wheel/touch momentum from chaining to
+            // an ancestor once this region bottoms out — no rubber-band drift.
+            className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none"
           >
             {children}
           </main>
