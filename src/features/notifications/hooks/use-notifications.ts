@@ -24,6 +24,7 @@ export function useNotifications(page: number, type?: string) {
     queryFn: async (): Promise<NotificationListResult> => {
       const res = await fetch(
         `/api/notifications?page=${page}${type ? `&type=${encodeURIComponent(type)}` : ""}`,
+        { cache: "no-store" },
       );
       if (!res.ok) throw new Error("Failed");
       return res.json();
@@ -36,7 +37,10 @@ export function useUnreadCount() {
   return useQuery({
     queryKey: notificationKeys.count,
     queryFn: async (): Promise<number> => {
-      const res = await fetch("/api/notifications/count");
+      // `cache: "no-store"` matters as much as the server's header: a plain fetch is
+      // served from the browser's HTTP cache, so the poll below would replay a stale
+      // count forever.
+      const res = await fetch("/api/notifications/count", { cache: "no-store" });
       if (!res.ok) return 0;
       return (await res.json()).count as number;
     },
