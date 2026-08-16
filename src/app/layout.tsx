@@ -65,9 +65,11 @@ export const metadata: Metadata = {
     description,
   },
   icons: {
+    // /icon.png and /favicon.ico are generated from public/brand/sunday-favicon.png
+    // by the app-router file convention (src/app/icon.png, src/app/favicon.ico).
     icon: [
-      { url: "/icon.svg", type: "image/svg+xml" },
-      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+      { url: "/favicon.ico", sizes: "48x48 32x32 16x16" },
     ],
     shortcut: "/favicon.ico",
     apple: "/apple-icon",
