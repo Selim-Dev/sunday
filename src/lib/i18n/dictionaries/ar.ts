@@ -30,6 +30,7 @@ export const ar: Dictionary = {
     assign: "إسناد",
     owner: "المالك",
     status: "الحالة",
+    type: "النوع",
     priority: "الأولوية",
     createdAt: "تاريخ الإنشاء",
     updatedAt: "آخر تحديث",

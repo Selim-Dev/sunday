@@ -28,6 +28,7 @@ export const en = {
     assign: "Assign",
     owner: "Owner",
     status: "Status",
+    type: "Type",
     priority: "Priority",
     createdAt: "Created",
     updatedAt: "Last updated",

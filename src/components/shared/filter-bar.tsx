@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { Archive, Search, X } from "lucide-react";
 import { useTableParams } from "./data-table/use-table-params";
+import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/provider";
 import { SavedViewsMenu } from "@/components/shared/saved-views-menu";
 import { Input } from "@/components/ui/input";
@@ -68,27 +69,52 @@ export function FilterBar({
         />
       </div>
 
-      {filters?.map((f) => (
-        <Select
-          key={f.key}
-          value={params.filters[f.key] ?? ALL}
-          onValueChange={(v) => params.setFilter(f.key, v === ALL ? null : v)}
-        >
-          <SelectTrigger className="h-8 w-auto min-w-32">
-            <SelectValue placeholder={f.label} />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value={ALL}>
-              {f.label}: {t("common.all")}
-            </SelectItem>
-            {f.options.map((o) => (
-              <SelectItem key={o.value} value={o.value}>
-                {o.label}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
-      ))}
+      {filters?.map((f) => {
+        const current = params.filters[f.key] ?? ALL;
+        const active = current !== ALL;
+        return (
+          <Select
+            key={f.key}
+            value={current}
+            onValueChange={(v) => params.setFilter(f.key, v === ALL ? null : v)}
+          >
+            {/* The trigger always names the dimension it filters, so the bar stays
+                readable at a glance. Base UI renders the raw value unless `children`
+                formats it — without this the ALL sentinel leaks through as "__all". */}
+            <SelectTrigger
+              aria-label={f.label}
+              className={cn(
+                "h-8 w-auto min-w-32 max-w-56",
+                active && "border-primary/40 bg-primary/5",
+              )}
+            >
+              <SelectValue>
+                {(value: string) => (
+                  <>
+                    <span className="text-muted-foreground shrink-0">{f.label}:</span>
+                    <span
+                      className={cn(
+                        "truncate",
+                        active ? "text-foreground font-medium" : "text-muted-foreground",
+                      )}
+                    >
+                      {f.options.find((o) => o.value === value)?.label ?? t("common.all")}
+                    </span>
+                  </>
+                )}
+              </SelectValue>
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value={ALL}>{t("common.all")}</SelectItem>
+              {f.options.map((o) => (
+                <SelectItem key={o.value} value={o.value}>
+                  {o.label}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+        );
+      })}
 
       {params.activeFilterCount > 0 && (
         <Button variant="ghost" size="sm" onClick={params.clearFilters}>

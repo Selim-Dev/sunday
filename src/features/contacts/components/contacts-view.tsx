@@ -51,7 +51,7 @@ export function ContactsView() {
     },
     {
       key: "contactType",
-      label: t("common.details"),
+      label: t("common.type"),
       options: CONTACT_TYPES.map((c) => ({ value: c, label: humanize(c) })),
     },
     ...(tagOptions.length ? [{ key: "tag", label: t("tags.filter"), options: tagOptions }] : []),
