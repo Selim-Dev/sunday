@@ -1,7 +1,7 @@
 /**
  * Single source of truth for status → color tone mapping, consistent across every entity.
  * Chips render as: tone @ ~12% bg + full-color text (no border).
- * The two "closed-positive" states (Converted / Won) get the Midnight fill + amber treatment.
+ * "Closed-positive" states get a solid fill: Converted / Won → Verdant (success), Achieved → Midnight.
  * Admins may edit labels (via the dictionary) but never the tone.
  */
 export type Tone =
@@ -11,6 +11,7 @@ export type Tone =
   | "ember"
   | "steel"
   | "amber"
+  | "verdant"
   | "midnight";
 
 export const TONE_CLASS: Record<Tone, string> = {
@@ -20,6 +21,7 @@ export const TONE_CLASS: Record<Tone, string> = {
   ember: "bg-destructive/12 text-destructive",
   steel: "bg-muted-foreground/12 text-muted-foreground",
   amber: "bg-accent/15 text-amber-ink",
+  verdant: "bg-success text-success-foreground",
   midnight:
     "bg-primary text-accent border border-accent/50 dark:bg-primary-deep dark:text-accent dark:border-accent/40",
 };
@@ -32,6 +34,7 @@ export const TONE_DOT: Record<Tone, string> = {
   ember: "bg-destructive",
   steel: "bg-muted-foreground",
   amber: "bg-accent",
+  verdant: "bg-success",
   midnight: "bg-primary",
 };
 
@@ -47,7 +50,7 @@ export const STATUS_CONFIG: Record<string, EntityStatusMap> = {
     inDiscussion: { tone: "goldenrod", labelKey: "status.lead.inDiscussion" },
     qualified: { tone: "sage", labelKey: "status.lead.qualified" },
     unqualified: { tone: "steel", labelKey: "status.lead.unqualified" },
-    converted: { tone: "midnight", labelKey: "status.lead.converted" },
+    converted: { tone: "verdant", labelKey: "status.lead.converted" },
     lost: { tone: "ember", labelKey: "status.lead.lost" },
   },
   opportunity: {
@@ -57,7 +60,7 @@ export const STATUS_CONFIG: Record<string, EntityStatusMap> = {
     proposalPreparation: { tone: "goldenrod", labelKey: "status.opportunity.proposalPreparation" },
     proposalSubmitted: { tone: "goldenrod", labelKey: "status.opportunity.proposalSubmitted" },
     negotiation: { tone: "amber", labelKey: "status.opportunity.negotiation" },
-    won: { tone: "midnight", labelKey: "status.opportunity.won" },
+    won: { tone: "verdant", labelKey: "status.opportunity.won" },
     lost: { tone: "ember", labelKey: "status.opportunity.lost" },
   },
   task: {

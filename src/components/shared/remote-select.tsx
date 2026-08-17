@@ -1,6 +1,7 @@
 "use client";
 
 import { useQuery } from "@tanstack/react-query";
+import { cn } from "@/lib/utils";
 import { useT } from "@/lib/i18n/provider";
 import {
   Select,
@@ -21,6 +22,7 @@ export function RemoteSelect({
   allowNone,
   noneLabel = "—",
   triggerId,
+  triggerClassName,
   disabled,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedby,
@@ -33,6 +35,8 @@ export function RemoteSelect({
   allowNone?: boolean;
   noneLabel?: string;
   triggerId?: string;
+  /** Sizing for the trigger; it fills its container unless told otherwise. */
+  triggerClassName?: string;
   disabled?: boolean;
   "aria-invalid"?: boolean;
   "aria-describedby"?: string;
@@ -61,7 +65,7 @@ export function RemoteSelect({
         aria-invalid={ariaInvalid}
         aria-describedby={ariaDescribedby}
         aria-labelledby={ariaLabelledby}
-        className="w-full"
+        className={cn("w-full", triggerClassName)}
       >
         {/* Resolved from `options` rather than left to the raw value — an id would
             otherwise show in the trigger until the options finish loading. */}

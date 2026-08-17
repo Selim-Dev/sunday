@@ -21,6 +21,7 @@ const TONE_VAR: Record<Tone, string> = {
   ember: "var(--destructive)",
   steel: "var(--muted-foreground)",
   amber: "var(--accent)",
+  verdant: "var(--success)",
   midnight: "var(--primary)",
 };
 

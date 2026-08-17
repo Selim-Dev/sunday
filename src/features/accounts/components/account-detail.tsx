@@ -109,6 +109,19 @@ export async function AccountDetail({
         </CardContent>
       </Card>
 
+      {/* The note typed on the account form. Distinct from the collaborative
+          NotesPanel in the side column, which holds threaded team notes. */}
+      {account.notes && (
+        <Card>
+          <CardContent className="space-y-2 pt-5">
+            <span className="text-muted-foreground text-[11px] tracking-wide uppercase">
+              {dict.common.notes}
+            </span>
+            <p className="text-sm whitespace-pre-wrap">{account.notes}</p>
+          </CardContent>
+        </Card>
+      )}
+
       <SectionCard title={dict.nav.contacts}>
         {relations.contacts.length ? (
           relations.contacts.map((c) => (

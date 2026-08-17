@@ -120,6 +120,19 @@ export async function ContactDetail({
         </CardContent>
       </Card>
 
+      {/* The note typed on the contact form. Distinct from the collaborative
+          NotesPanel in the side column, which holds threaded team notes. */}
+      {contact.notes && (
+        <Card>
+          <CardContent className="space-y-2 pt-5">
+            <span className="text-muted-foreground text-[11px] tracking-wide uppercase">
+              {dict.common.notes}
+            </span>
+            <p className="text-sm whitespace-pre-wrap">{contact.notes}</p>
+          </CardContent>
+        </Card>
+      )}
+
       <SectionCard title={dict.contacts.relationshipIntelligence}>
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <FieldRow label={dict.common.decisionRole} value={contact.decisionRole} />
