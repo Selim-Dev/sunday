@@ -31,8 +31,15 @@ export type LeadListParams = {
 
 type RawLead = Record<string, unknown> & {
   ownerId?: { id: string; name: string } | string | null;
+  assignedById?: { id: string; name: string } | string | null;
   tagIds?: unknown;
 };
+
+/** A ref is either populated (object) or a bare id — normalise both shapes. */
+function resolveRef(ref: RawLead["ownerId"]) {
+  const populated = ref && typeof ref === "object" ? (ref as { id: string; name: string }) : null;
+  return { populated, id: populated?.id ?? (typeof ref === "string" ? ref : undefined) };
+}
 
 function resolveTags(raw: RawLead): { id: string; name: string; color: string }[] {
   if (!Array.isArray(raw.tagIds)) return [];
@@ -42,14 +49,14 @@ function resolveTags(raw: RawLead): { id: string; name: string; color: string }[
 }
 
 function toDTO(raw: RawLead): LeadDTO {
-  const owner =
-    raw.ownerId && typeof raw.ownerId === "object"
-      ? (raw.ownerId as { id: string; name: string })
-      : null;
+  const owner = resolveRef(raw.ownerId);
+  const assignedBy = resolveRef(raw.assignedById);
   return {
     ...(raw as unknown as LeadDTO),
-    owner,
-    ownerId: owner?.id ?? (typeof raw.ownerId === "string" ? raw.ownerId : ""),
+    owner: owner.populated,
+    ownerId: owner.id ?? "",
+    assignedBy: assignedBy.populated,
+    assignedById: assignedBy.id,
     tags: resolveTags(raw),
   };
 }
@@ -114,6 +121,7 @@ export async function getLeadById(
   const filter = { _id: new Types.ObjectId(id), ...(await scopeFilter(user, "lead")) };
   const doc = await Lead.findOne(filter)
     .populate("ownerId", "name")
+    .populate("assignedById", "name")
     .populate("tagIds", "name color")
     .lean();
   if (!doc) return null;

@@ -154,6 +154,8 @@ export const en = {
     description: "Lead Description",
     sourceOther: "Specify source",
     sourceOtherPlaceholder: "e.g. Trade show, podcast, walk-in",
+    assignedBy: "Assigned by",
+    assignedByPlaceholder: "Select a team member",
   },
   tasks: {
     myTasks: "My tasks",

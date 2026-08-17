@@ -36,6 +36,7 @@ const LEAD_WATCHED_FIELDS = [
   "mobile",
   "source",
   "sourceOther",
+  "assignedById",
   "jobTitle",
   "city",
   "country",
@@ -65,6 +66,10 @@ export const createLead = action(createLeadSchema, async ({ input, user }) => {
     status: input.status,
     source: input.source,
     sourceOther: input.source === "other" ? input.sourceOther : undefined,
+    assignedById:
+      input.status === "assigned" && input.assignedById
+        ? new Types.ObjectId(input.assignedById)
+        : undefined,
     jobTitle: input.jobTitle,
     city: input.city,
     country: input.country,
@@ -140,6 +145,13 @@ export const updateLead = action(updateLeadSchema, async ({ input, user }) => {
         : lead.nextFollowUpAt,
     sourceOther:
       nextSource === "other" ? (input.patch.sourceOther ?? lead.sourceOther) : undefined,
+    // Deliberately NOT gated on status here: the form saves the patch before it calls
+    // changeLeadStatus, so `lead.status` is still the pre-change value at this point and
+    // gating would wipe the value on the very edit that sets it. changeLeadStatus owns
+    // clearing it when the status moves away from "assigned".
+    assignedById: input.patch.assignedById
+      ? new Types.ObjectId(input.patch.assignedById)
+      : lead.assignedById,
     updatedById: new Types.ObjectId(user.userId),
   });
   const rescored = computeLeadScore(lead);
@@ -185,6 +197,8 @@ export const changeLeadStatus = action(changeLeadStatusSchema, async ({ input, u
     });
   }
   lead.status = input.status;
+  // "Assigned by" only describes an assigned lead — drop it once the lead moves on.
+  if (input.status !== "assigned") lead.assignedById = undefined;
   lead.updatedById = new Types.ObjectId(user.userId);
   await lead.save();
 

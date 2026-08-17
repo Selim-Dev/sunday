@@ -20,6 +20,8 @@ export const leadBaseSchema = z
     source: z.enum(LEAD_SOURCES),
     /** Free-text detail captured only when `source` is "other". */
     sourceOther: z.string().trim().max(120).optional(),
+    /** Who handed this lead over — captured only while `status` is "assigned". */
+    assignedById: objectId.optional(),
     ownerId: objectId.optional(),
 
     jobTitle: z.string().trim().optional(),
@@ -40,6 +42,10 @@ export const leadBaseSchema = z
   .refine((d) => d.source !== "other" || Boolean(d.sourceOther), {
     message: "Please specify the source",
     path: ["sourceOther"],
+  })
+  .refine((d) => d.status !== "assigned" || Boolean(d.assignedById), {
+    message: "Please choose who assigned this lead",
+    path: ["assignedById"],
   });
 
 export const createLeadSchema = leadBaseSchema;
@@ -56,6 +62,7 @@ export const updateLeadSchema = z.object({
       mobile: z.string().trim().optional(),
       source: z.enum(LEAD_SOURCES).optional(),
       sourceOther: z.string().trim().max(120).optional(),
+      assignedById: objectId.optional(),
       jobTitle: z.string().trim().optional(),
       city: z.string().trim().optional(),
       country: z.string().trim().optional(),

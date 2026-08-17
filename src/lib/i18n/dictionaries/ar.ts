@@ -156,6 +156,8 @@ export const ar: Dictionary = {
     description: "وصف العميل المحتمل",
     sourceOther: "حدّد المصدر",
     sourceOtherPlaceholder: "مثال: معرض تجاري، بودكاست، زيارة مباشرة",
+    assignedBy: "أُسنِد بواسطة",
+    assignedByPlaceholder: "اختر أحد أعضاء الفريق",
   },
   tasks: {
     myTasks: "مهامي",

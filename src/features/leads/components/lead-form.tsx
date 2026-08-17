@@ -26,6 +26,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Card, CardContent } from "@/components/ui/card";
+import { RemoteSelect } from "@/components/shared/remote-select";
 
 type FormValues = z.input<typeof createLeadSchema>;
 
@@ -111,6 +112,7 @@ export function LeadForm({ lead }: { lead?: LeadDTO }) {
       status: lead?.status ?? "new",
       source: lead?.source ?? "website",
       sourceOther: lead?.sourceOther ?? "",
+      assignedById: lead?.assignedById,
       priority: lead?.priority,
       estimatedValue: lead?.estimatedValue ?? "",
       city: lead?.city ?? "",
@@ -123,6 +125,8 @@ export function LeadForm({ lead }: { lead?: LeadDTO }) {
   const pending = create.isPending || update.isPending;
   // Reveals the free-text detail field; "other" carries no meaning on its own.
   const sourceIsOther = useWatch({ control, name: "source" }) === "other";
+  // "Assigned" begs the question of by whom — capture it alongside the status.
+  const statusIsAssigned = useWatch({ control, name: "status" }) === "assigned";
 
   async function onSubmit(values: FormValues) {
     setFormError(null);
@@ -209,7 +213,14 @@ export function LeadForm({ lead }: { lead?: LeadDTO }) {
               control={control}
               name="status"
               render={({ field }) => (
-                <Select value={field.value} onValueChange={field.onChange}>
+                <Select
+                  value={field.value}
+                  onValueChange={(v) => {
+                    field.onChange(v);
+                    // Forget who assigned it once the lead is no longer "assigned".
+                    if (v !== "assigned") setValue("assignedById", undefined);
+                  }}
+                >
                   <SelectTrigger className="w-full" {...cp}>
                     <SelectValue>{(v: string) => t(`status.lead.${v}`)}</SelectValue>
                   </SelectTrigger>
@@ -236,6 +247,31 @@ export function LeadForm({ lead }: { lead?: LeadDTO }) {
               placeholder={t("leads.sourceOtherPlaceholder")}
               autoFocus
             />
+          </Field>
+        )}
+        {statusIsAssigned && (
+          <Field
+            label={t("leads.assignedBy")}
+            error={err("assignedById")}
+            className="sm:col-span-2"
+          >
+            {(cp) => (
+              <Controller
+                control={control}
+                name="assignedById"
+                render={({ field }) => (
+                  <RemoteSelect
+                    endpoint="/api/users/options"
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder={t("leads.assignedByPlaceholder")}
+                    triggerId={cp.id}
+                    aria-invalid={cp["aria-invalid"]}
+                    aria-describedby={cp["aria-describedby"]}
+                  />
+                )}
+              />
+            )}
           </Field>
         )}
       </Section>

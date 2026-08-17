@@ -138,6 +138,9 @@ export async function LeadDetail({
                 : humanize(lead.source)
             }
           />
+          {lead.status === "assigned" && lead.assignedBy && (
+            <FieldRow label={dict.leads.assignedBy} value={lead.assignedBy.name} />
+          )}
           <FieldRow label={dict.common.industry} value={lead.industry} />
           <FieldRow label={dict.common.city} value={lead.city} />
           <FieldRow label={dict.common.value} value={fmt.money(lead.estimatedValue)} />

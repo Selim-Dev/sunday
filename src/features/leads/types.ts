@@ -12,6 +12,8 @@ export type LeadDTO = {
   status: LeadStatus;
   source: LeadSource;
   sourceOther?: string;
+  assignedById?: string;
+  assignedBy?: OwnerRef;
   jobTitle?: string;
   city?: string;
   country?: string;

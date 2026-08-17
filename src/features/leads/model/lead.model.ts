@@ -19,6 +19,8 @@ const leadSchema = new Schema(
     source: { type: String, enum: LEAD_SOURCES, required: true },
     // Free-text detail, only ever set while `source` is "other".
     sourceOther: { type: String, trim: true },
+    // Who handed the lead over, only ever set while `status` is "assigned".
+    assignedById: { type: Schema.Types.ObjectId, ref: "User" },
 
     jobTitle: String,
     city: String,
