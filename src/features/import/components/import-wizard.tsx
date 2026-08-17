@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   Check,
   AlertCircle,
+  Download,
   RotateCcw,
   Sparkles,
 } from "lucide-react";
@@ -36,7 +37,8 @@ import {
 } from "@/components/ui/select";
 import { importRecords, type ImportSummary } from "../api/actions";
 
-type Module = "lead" | "contact" | "account";
+export type ImportModule = "lead" | "contact" | "account";
+type Module = ImportModule;
 
 const FIELDS: Record<Module, string[]> = {
   lead: ["name", "companyName", "contactPerson", "email", "mobile", "source", "city", "industry"],
@@ -110,11 +112,19 @@ function Stepper({ current }: { current: number }) {
   );
 }
 
-export function ImportWizard() {
+export function ImportWizard({
+  module: fixedModule,
+  onImported,
+}: {
+  /** Pins the wizard to one module and hides the target picker — used when it is
+   *  opened from that module's own page, where the target is already decided. */
+  module?: Module;
+  onImported?: (summary: ImportSummary) => void;
+} = {}) {
   const t = useT();
   const inputRef = useRef<HTMLInputElement>(null);
   const moduleId = useId();
-  const [module, setModule] = useState<Module>("lead");
+  const [module, setModule] = useState<Module>(fixedModule ?? "lead");
   const [headers, setHeaders] = useState<string[]>([]);
   const [rows, setRows] = useState<Record<string, string>[]>([]);
   const [mapping, setMapping] = useState<Record<string, string>>({});
@@ -207,6 +217,7 @@ export function ImportWizard() {
       }
       setSummary(res.data);
       toast.success(t("import.importedToast").replace("{n}", String(res.data.imported)));
+      onImported?.(res.data);
     });
   }
 
@@ -237,6 +248,24 @@ export function ImportWizard() {
   const moduleLabel =
     module === "lead" ? t("nav.leads") : module === "contact" ? t("nav.contacts") : t("nav.accounts");
 
+  /**
+   * Emits an empty workbook whose header row is this module's fields — fill it in
+   * Excel, upload it back, and every column auto-matches. Headers stay in English
+   * because `autoMap` compares them to the field names letter-for-letter; required
+   * ones carry a "*", which that comparison strips.
+   */
+  async function downloadTemplate() {
+    const XLSX = await import("xlsx");
+    const headers = FIELDS[module].map(
+      (f) => humanize(f) + (REQUIRED[module].includes(f) ? "*" : ""),
+    );
+    const sheet = XLSX.utils.aoa_to_sheet([headers]);
+    sheet["!cols"] = headers.map((h) => ({ wch: Math.max(16, h.length + 2) }));
+    const book = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(book, sheet, module);
+    XLSX.writeFile(book, `${module}-import-template.xlsx`);
+  }
+
   return (
     <div className="mx-auto max-w-3xl space-y-4">
       {/* Stepper header */}
@@ -259,25 +288,35 @@ export function ImportWizard() {
       {/* Step 1 — choose target + upload */}
       <Card>
         <CardContent className="space-y-4">
-          <div className="space-y-1.5">
-            <Label htmlFor={moduleId}>{t("import.importInto")}</Label>
-            <Select
-              value={module}
-              onValueChange={(v) => {
-                if (!v) return;
-                setModule(v as Module);
-                clearFile();
-              }}
-            >
-              <SelectTrigger id={moduleId} className="w-full sm:w-64">
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="lead">{t("nav.leads")}</SelectItem>
-                <SelectItem value="contact">{t("nav.contacts")}</SelectItem>
-                <SelectItem value="account">{t("nav.accounts")}</SelectItem>
-              </SelectContent>
-            </Select>
+          <div className="flex flex-wrap items-end justify-between gap-3">
+            {fixedModule ? (
+              <p className="text-muted-foreground max-w-sm text-xs">{t("import.templateHint")}</p>
+            ) : (
+              <div className="space-y-1.5">
+                <Label htmlFor={moduleId}>{t("import.importInto")}</Label>
+                <Select
+                  value={module}
+                  onValueChange={(v) => {
+                    if (!v) return;
+                    setModule(v as Module);
+                    clearFile();
+                  }}
+                >
+                  <SelectTrigger id={moduleId} className="w-full sm:w-64">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="lead">{t("nav.leads")}</SelectItem>
+                    <SelectItem value="contact">{t("nav.contacts")}</SelectItem>
+                    <SelectItem value="account">{t("nav.accounts")}</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            )}
+            <Button variant="outline" size="sm" onClick={downloadTemplate}>
+              <Download className="size-3.5" aria-hidden />
+              {t("import.downloadTemplate")}
+            </Button>
           </div>
 
           <input

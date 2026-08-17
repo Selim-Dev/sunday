@@ -417,6 +417,11 @@ export const en = {
     autoMatched: "Auto",
     unmatched: "Still needed",
     backToUpload: "Start over",
+    action: "Import",
+    importModule: "Import {module}",
+    downloadTemplate: "Download template",
+    templateHint:
+      "Download the template, fill one row per record, then upload it here. Columns marked * are required.",
   },
   views: {
     views: "Views",

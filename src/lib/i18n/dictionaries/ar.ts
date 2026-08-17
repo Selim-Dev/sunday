@@ -419,6 +419,11 @@ export const ar: Dictionary = {
     autoMatched: "تلقائي",
     unmatched: "مطلوب أيضًا",
     backToUpload: "البدء من جديد",
+    action: "استيراد",
+    importModule: "استيراد {module}",
+    downloadTemplate: "تنزيل النموذج",
+    templateHint:
+      "نزّل النموذج، واملأ صفًا لكل سجل، ثم ارفعه هنا. الأعمدة المعلّمة بـ * مطلوبة.",
   },
   views: {
     views: "العروض",

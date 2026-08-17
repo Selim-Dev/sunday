@@ -16,6 +16,7 @@ import { EmptyState } from "@/components/shared/empty-state";
 import { CONTACT_STATUSES, CONTACT_TYPES } from "@/lib/enums";
 import { humanize } from "@/lib/humanize";
 import { useTagOptions } from "@/features/tags/hooks/use-tags";
+import { ImportDialog } from "@/features/import/components/import-dialog";
 import { contactColumns } from "./contact-table-columns";
 import { useContacts } from "../hooks/use-contacts";
 import { bulkUpdateContacts, changeContactStatus } from "../api/actions";
@@ -64,12 +65,21 @@ export function ContactsView() {
         filters={filterDefs}
         archivable
         actions={
-          <Can do="contact.create">
-            <Button render={<Link href="/contacts/new" />}>
-              <Plus className="size-4" />
-              {t("common.create")}
-            </Button>
-          </Can>
+          <>
+            <Can do="contact.import">
+              <ImportDialog
+                module="contact"
+                label={t("nav.contacts")}
+                onImported={() => refetch()}
+              />
+            </Can>
+            <Can do="contact.create">
+              <Button render={<Link href="/contacts/new" />}>
+                <Plus className="size-4" />
+                {t("common.create")}
+              </Button>
+            </Can>
+          </>
         }
       />
       <DataTable
