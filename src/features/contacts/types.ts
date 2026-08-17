@@ -23,6 +23,8 @@ export type ContactDTO = {
   notes?: string;
   account: Ref;
   accountId?: string;
+  /** Manually typed company, used when the contact has no linked Account. */
+  companyName?: string;
   owner: Ref;
   ownerId: string;
   tags?: { id: string; name: string; color: string }[];

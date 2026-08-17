@@ -39,7 +39,7 @@ export function contactColumns(
     },
     {
       id: "account",
-      header: () => <span className="text-muted-foreground">{t("common.account")}</span>,
+      header: () => <span className="text-muted-foreground">{t("common.accountCompany")}</span>,
       enableSorting: false,
       cell: ({ row }) =>
         row.original.account ? (
@@ -51,6 +51,9 @@ export function contactColumns(
           >
             {row.original.account.name}
           </Link>
+        ) : row.original.companyName ? (
+          // Typed by hand — a company with no Account record, so nothing to link to.
+          <span className="text-sm">{row.original.companyName}</span>
         ) : (
           <span className="text-muted-foreground/60">—</span>
         ),

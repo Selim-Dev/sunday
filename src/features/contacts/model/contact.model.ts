@@ -17,6 +17,12 @@ const contactSchema = new Schema(
     email: { type: String, lowercase: true, trim: true, index: true },
     mobile: { type: String, trim: true, index: true },
     accountId: { type: Schema.Types.ObjectId, ref: "Account", index: true },
+    /**
+     * Free-text company for contacts whose employer isn't an Account yet. Only
+     * one of `accountId` / `companyName` is kept — see the contact form's
+     * "company not listed" toggle.
+     */
+    companyName: { type: String, trim: true },
 
     jobTitle: String,
     department: String,

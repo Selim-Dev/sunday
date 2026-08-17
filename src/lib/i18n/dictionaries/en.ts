@@ -102,6 +102,8 @@ export const en = {
     markLost: "Mark lost",
     reassign: "Reassign",
     account: "Account",
+    accountCompany: "Account / Company",
+    companyName: "Company name",
     stage: "Stage",
     archive: "Archive",
     restore: "Restore",
@@ -114,6 +116,8 @@ export const en = {
     checkFields: "Please review the highlighted fields.",
     duplicateWarning: "A record with this email or mobile may already exist:",
     locked: "Locked",
+    uploadFailed: "Upload failed",
+    uploadTooLarge: "That file is too large to upload.",
     sharedWithYou: "Shared with you",
     sharedReadOnly: "You were mentioned on this record — view only.",
     saved: "Saved",
@@ -202,6 +206,8 @@ export const en = {
   contacts: {
     emptyDescription: "No contacts match your filters yet.",
     relationshipIntelligence: "Relationship intelligence",
+    companyNotListed: "Company isn't in the list — type it manually",
+    companyFromAccount: "Taken from the selected account",
   },
   accounts: {
     emptyDescription: "No accounts match your filters yet.",

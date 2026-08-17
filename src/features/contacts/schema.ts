@@ -15,6 +15,8 @@ const fields = {
   email: z.union([z.string().trim().email("Enter a valid email"), z.literal("")]).optional(),
   mobile: z.string().trim().optional(),
   accountId: objectId.optional(),
+  // Typed by hand when the company has no Account record yet.
+  companyName: z.string().trim().max(160, "Company name is too long").optional(),
   jobTitle: z.string().trim().optional(),
   department: z.string().trim().optional(),
   officePhone: z.string().trim().optional(),

@@ -104,6 +104,8 @@ export const ar: Dictionary = {
     markLost: "تحديد كخاسر",
     reassign: "إعادة إسناد",
     account: "الحساب",
+    accountCompany: "الحساب / الشركة",
+    companyName: "اسم الشركة",
     stage: "المرحلة",
     archive: "أرشفة",
     restore: "استعادة",
@@ -116,6 +118,8 @@ export const ar: Dictionary = {
     checkFields: "من فضلك راجِع الحقول المحدّدة.",
     duplicateWarning: "قد يوجد سجل بهذا البريد الإلكتروني أو رقم الجوال بالفعل:",
     locked: "مقفل",
+    uploadFailed: "فشل الرفع",
+    uploadTooLarge: "حجم الملف أكبر من المسموح به.",
     sharedWithYou: "تمت مشاركته معك",
     sharedReadOnly: "تمت الإشارة إليك في هذا السجل — للعرض فقط.",
     saved: "تم الحفظ",
@@ -204,6 +208,8 @@ export const ar: Dictionary = {
   contacts: {
     emptyDescription: "لا توجد جهات اتصال مطابقة لعوامل التصفية بعد.",
     relationshipIntelligence: "ذكاء العلاقات",
+    companyNotListed: "الشركة غير موجودة في القائمة — أدخل الاسم يدويًا",
+    companyFromAccount: "مأخوذ من الحساب المحدد",
   },
   accounts: {
     emptyDescription: "لا توجد حسابات مطابقة لعوامل التصفية بعد.",

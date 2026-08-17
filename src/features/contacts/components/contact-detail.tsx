@@ -72,13 +72,18 @@ export async function ContactDetail({
               {humanize(contact.contactType)}
             </Badge>
           )}
-          {contact.account && (
+          {contact.account ? (
             <Link
               href={`/accounts/${contact.account.id}`}
               className="text-muted-foreground hover:text-foreground rounded-sm text-xs underline-offset-2 outline-none hover:underline focus-visible:ring-2 focus-visible:ring-ring/50"
             >
               {contact.account.name}
             </Link>
+          ) : (
+            // No Account record — show the hand-typed company, unlinked.
+            contact.companyName && (
+              <span className="text-muted-foreground text-xs">{contact.companyName}</span>
+            )
           )}
         </>
       }

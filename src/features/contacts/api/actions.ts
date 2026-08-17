@@ -22,12 +22,22 @@ function oid(id?: string) {
   return id ? new Types.ObjectId(id) : undefined;
 }
 
+/**
+ * A contact's employer is either a linked Account or a hand-typed name, never
+ * both — a linked Account always wins, so the two can't drift apart.
+ */
+function companyOf(input: { accountId?: string; companyName?: string }) {
+  return input.accountId ? undefined : input.companyName?.trim() || undefined;
+}
+
 // Business-relevant fields diffed into the update audit entry.
 const CONTACT_WATCHED_FIELDS = [
   "firstName",
   "lastName",
   "email",
   "mobile",
+  "accountId",
+  "companyName",
   "jobTitle",
   "department",
   "officePhone",
@@ -52,6 +62,7 @@ export const createContact = action(createContactSchema, async ({ input, user })
     email: input.email || undefined,
     mobile: input.mobile || undefined,
     accountId: oid(input.accountId),
+    companyName: companyOf(input),
     jobTitle: input.jobTitle,
     department: input.department,
     officePhone: input.officePhone,
@@ -99,6 +110,17 @@ export const updateContact = action(updateContactSchema, async ({ input, user })
   );
   const patch = { ...input.patch } as Record<string, unknown>;
   if ("accountId" in patch) patch.accountId = oid(input.patch.accountId);
+  // Keep the account/company pair exclusive on edit too: a patch touching
+  // either key settles both, against the account the contact ends up with.
+  if ("accountId" in patch || "companyName" in patch) {
+    const accountId =
+      "accountId" in patch
+        ? input.patch.accountId
+        : contact.accountId
+          ? String(contact.accountId)
+          : undefined;
+    patch.companyName = companyOf({ accountId, companyName: input.patch.companyName });
+  }
   Object.assign(contact, patch, { updatedById: new Types.ObjectId(user.userId) });
   await contact.save();
   const afterSnap = auditSnapshot(

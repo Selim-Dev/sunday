@@ -42,12 +42,22 @@ export function AttachmentsPanel({
       fd.append("relatedType", relatedType);
       fd.append("relatedId", relatedId);
       const res = await fetch("/api/upload", { method: "POST", body: fd });
-      const data = await res.json();
-      if (!res.ok) throw new Error(data.error || "Upload failed");
+
+      // A rejected upload doesn't always carry a JSON body — the host cuts
+      // oversized requests off with a bare 413, and a crashed route returns an
+      // HTML error page. Parsing blind would report "Unexpected end of JSON
+      // input" and bury the real reason.
+      const data = (await res.json().catch(() => null)) as { error?: string } | null;
+      if (!res.ok) {
+        throw new Error(
+          data?.error ??
+            (res.status === 413 ? t("common.uploadTooLarge") : `${t("common.uploadFailed")} (${res.status})`),
+        );
+      }
       toast.success(file.name);
       router.refresh();
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Upload failed");
+      toast.error(err instanceof Error ? err.message : t("common.uploadFailed"));
     } finally {
       setUploading(false);
       if (inputRef.current) inputRef.current.value = "";

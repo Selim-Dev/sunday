@@ -25,6 +25,7 @@ import type { ContactDTO } from "../types";
 import { contactKeys } from "../hooks/use-contacts";
 import { createContact, updateContact } from "../api/actions";
 import { RemoteSelect } from "@/components/shared/remote-select";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -140,6 +141,7 @@ export function ContactForm({ contact }: { contact?: ContactDTO }) {
     control,
     handleSubmit,
     watch,
+    setValue,
     setError,
     formState: { errors, isSubmitting },
   } = useForm<FormValues>({
@@ -150,6 +152,7 @@ export function ContactForm({ contact }: { contact?: ContactDTO }) {
       email: contact?.email ?? "",
       mobile: contact?.mobile ?? "",
       accountId: contact?.accountId,
+      companyName: contact?.companyName ?? "",
       jobTitle: contact?.jobTitle ?? "",
       department: contact?.department ?? "",
       officePhone: contact?.officePhone ?? "",
@@ -167,6 +170,18 @@ export function ContactForm({ contact }: { contact?: ContactDTO }) {
 
   const pending = isSubmitting;
   const err = (k: keyof FormValues) => errors[k]?.message as string | undefined;
+
+  // The employer can be a linked Account or a typed name. Editing a contact that
+  // already has a typed name opens in manual mode so the value stays editable.
+  const [manualCompany, setManualCompany] = useState(Boolean(contact?.companyName));
+
+  function toggleManualCompany(next: boolean) {
+    setManualCompany(next);
+    // Clear whichever side just became unreachable, so a hidden value can't be
+    // submitted behind a disabled control.
+    if (next) setValue("accountId", undefined, { shouldValidate: true });
+    else setValue("companyName", "", { shouldValidate: true });
+  }
 
   const email = watch("email");
   const mobile = watch("mobile");
@@ -264,19 +279,40 @@ export function ContactForm({ contact }: { contact?: ContactDTO }) {
           <Field label={t("common.mobile")} error={err("mobile")}>
             <Input {...register("mobile")} />
           </Field>
-          <Field label={t("common.account")} error={err("accountId")}>
-            <Controller
-              control={control}
-              name="accountId"
-              render={({ field }) => (
-                <RemoteSelect
-                  endpoint="/api/accounts/options"
-                  value={field.value}
-                  onChange={field.onChange}
-                  placeholder={t("common.none")}
-                  allowNone
+          <Field label={t("common.accountCompany")} error={err("accountId")}>
+            {(a11y) => (
+              <div className="space-y-2">
+                <Controller
+                  control={control}
+                  name="accountId"
+                  render={({ field }) => (
+                    <RemoteSelect
+                      endpoint="/api/accounts/options"
+                      value={field.value}
+                      onChange={field.onChange}
+                      placeholder={t("common.none")}
+                      allowNone
+                      disabled={manualCompany}
+                      triggerId={a11y.id}
+                      aria-invalid={a11y["aria-invalid"]}
+                      aria-describedby={a11y["aria-describedby"]}
+                    />
+                  )}
                 />
-              )}
+                <label className="text-muted-foreground flex w-fit cursor-pointer items-center gap-2 text-xs">
+                  <Checkbox checked={manualCompany} onCheckedChange={toggleManualCompany} />
+                  {t("contacts.companyNotListed")}
+                </label>
+              </div>
+            )}
+          </Field>
+          <Field label={t("common.companyName")} error={err("companyName")}>
+            {/* Enabled only by the toggle — a contact's employer is either a
+                linked Account or this hand-typed name, never both. */}
+            <Input
+              {...register("companyName")}
+              disabled={!manualCompany}
+              placeholder={manualCompany ? undefined : t("contacts.companyFromAccount")}
             />
           </Field>
           <Field label={t("common.jobTitle")} error={err("jobTitle")}>
