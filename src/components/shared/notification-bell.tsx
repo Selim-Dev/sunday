@@ -13,7 +13,9 @@ export function NotificationBell() {
     <Button
       variant="ghost"
       size="icon"
-      aria-label={t("nav.notifications")}
+      aria-label={
+        count > 0 ? `${t("nav.notifications")} (${count})` : t("nav.notifications")
+      }
       className="relative cursor-pointer"
       nativeButton={false}
       render={<Link href="/notifications" />}
@@ -21,7 +23,9 @@ export function NotificationBell() {
       <Bell className="size-4" />
       {count > 0 && (
         <span className="bg-accent text-accent-foreground tabular absolute -end-0.5 -top-0.5 flex min-w-4 items-center justify-center rounded-full px-1 font-mono text-[10px] leading-4 font-semibold">
-          {count > 9 ? "9+" : count}
+          {/* Capped at 99, not 9: a real backlog runs to the dozens, and clamping
+              that low makes a live count look frozen. */}
+          {count > 99 ? "99+" : count}
         </span>
       )}
     </Button>
