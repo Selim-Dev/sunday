@@ -82,27 +82,6 @@ export async function OpportunityDetail({
           )}
         </>
       }
-      side={
-        <>
-          <SectionCard title={dict.tags.tags}>
-            <TagPicker module="opportunity" recordId={opportunity.id} tags={opportunity.tags ?? []} />
-          </SectionCard>
-          <SectionCard title={dict.common.tasks}>
-            <RelatedTasksPanel relatedType="Opportunity" relatedId={opportunity.id} tasks={tasks} />
-          </SectionCard>
-          <SectionCard title={dict.common.timeline}>
-            <ActivityComposer relatedType="Opportunity" relatedId={opportunity.id} />
-            <Timeline entries={timeline} />
-          </SectionCard>
-          <RecordHistoryPanel entityType="Opportunity" recordId={opportunity.id} />
-          <SectionCard title={dict.common.notes}>
-            <NotesPanel relatedType="Opportunity" relatedId={opportunity.id} notes={notes} />
-          </SectionCard>
-          <SectionCard title={dict.common.attachments}>
-            <AttachmentsPanel relatedType="Opportunity" relatedId={opportunity.id} attachments={attachments} />
-          </SectionCard>
-        </>
-      }
     >
       <GovernanceBanner
         state={governance}
@@ -165,6 +144,24 @@ export async function OpportunityDetail({
           </CardContent>
         </Card>
       )}
+
+      <SectionCard title={dict.tags.tags}>
+        <TagPicker module="opportunity" recordId={opportunity.id} tags={opportunity.tags ?? []} />
+      </SectionCard>
+      <SectionCard title={dict.common.tasks}>
+        <RelatedTasksPanel relatedType="Opportunity" relatedId={opportunity.id} tasks={tasks} />
+      </SectionCard>
+      <SectionCard title={dict.common.timeline}>
+        <ActivityComposer relatedType="Opportunity" relatedId={opportunity.id} />
+        <Timeline entries={timeline} />
+      </SectionCard>
+      <RecordHistoryPanel entityType="Opportunity" recordId={opportunity.id} />
+      <SectionCard title={dict.common.notes}>
+        <NotesPanel relatedType="Opportunity" relatedId={opportunity.id} notes={notes} />
+      </SectionCard>
+      <SectionCard title={dict.common.attachments}>
+        <AttachmentsPanel relatedType="Opportunity" relatedId={opportunity.id} attachments={attachments} />
+      </SectionCard>
     </RecordDetailLayout>
   );
 }

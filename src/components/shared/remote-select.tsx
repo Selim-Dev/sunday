@@ -21,6 +21,7 @@ export function RemoteSelect({
   allowNone,
   noneLabel = "—",
   triggerId,
+  disabled,
   "aria-invalid": ariaInvalid,
   "aria-describedby": ariaDescribedby,
   "aria-labelledby": ariaLabelledby,
@@ -32,6 +33,7 @@ export function RemoteSelect({
   allowNone?: boolean;
   noneLabel?: string;
   triggerId?: string;
+  disabled?: boolean;
   "aria-invalid"?: boolean;
   "aria-describedby"?: string;
   "aria-labelledby"?: string;
@@ -52,6 +54,7 @@ export function RemoteSelect({
     <Select
       value={value ?? (allowNone ? NONE : "")}
       onValueChange={(v) => onChange(v && v !== NONE ? v : undefined)}
+      disabled={disabled}
     >
       <SelectTrigger
         id={triggerId}
@@ -60,7 +63,16 @@ export function RemoteSelect({
         aria-labelledby={ariaLabelledby}
         className="w-full"
       >
-        <SelectValue placeholder={placeholder} />
+        {/* Resolved from `options` rather than left to the raw value — an id would
+            otherwise show in the trigger until the options finish loading. */}
+        <SelectValue placeholder={placeholder}>
+          {(v: string | null) => {
+            if (!v || v === NONE) return placeholder ?? noneLabel;
+            const match = options.find((o) => o.id === v);
+            if (match) return match.label;
+            return isLoading ? "…" : (placeholder ?? noneLabel);
+          }}
+        </SelectValue>
       </SelectTrigger>
       <SelectContent>
         {isLoading ? (

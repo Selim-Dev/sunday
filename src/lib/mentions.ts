@@ -41,14 +41,51 @@ export function extractMentionIds(body: string): string[] {
   return ids;
 }
 
-export function buildMentionToken(name: string, userId: string): string {
-  const clean =
+/** The display name exactly as a token will carry it — token text and editor text must agree. */
+export function normalizeMentionName(name: string): string {
+  return (
     name
       .replace(/[[\]()\n]/g, "")
       .replace(/\s+/g, " ")
       .trim()
-      .slice(0, 80) || "user";
-  return `@[${clean}](${userId})`;
+      .slice(0, 80) || "user"
+  );
+}
+
+export function buildMentionToken(name: string, userId: string): string {
+  return `@[${normalizeMentionName(name)}](${userId})`;
+}
+
+/**
+ * Inverse of `stripMentions`: re-encodes every `@Name` written for a known user.
+ * Editors show the stripped form — nobody should have to look at a raw id — so
+ * what they hand back is plain text that has to be turned into tokens again.
+ * Names are unique per map, so two teammates sharing a display name resolve to
+ * whichever id was registered for that name.
+ */
+export function encodeMentions(text: string, idsByName: Map<string, string>): string {
+  if (idsByName.size === 0) return text;
+  // Longest first, so "@Sara Sales" isn't cut short by a "Sara" entry.
+  const names = [...idsByName.keys()].sort((a, b) => b.length - a.length);
+  let out = "";
+  let i = 0;
+  while (i < text.length) {
+    if (text[i] === "@" && (i === 0 || /\s/.test(text[i - 1]))) {
+      const rest = text.slice(i + 1);
+      // The name must end the word — "@Sara" must not fire inside "@Sarah".
+      const name = names.find(
+        (n) => rest.startsWith(n) && !/[\p{L}\p{N}]/u.test(rest.charAt(n.length)),
+      );
+      if (name) {
+        out += buildMentionToken(name, idsByName.get(name)!);
+        i += name.length + 1;
+        continue;
+      }
+    }
+    out += text[i];
+    i += 1;
+  }
+  return out;
 }
 
 /** Removes every token for `userId`. Ids are parsed 24-hex strings, so interpolation is regex-safe. */

@@ -10,9 +10,11 @@ import { initials } from "@/lib/format";
 import {
   MAX_MENTIONS,
   MENTION_BODY_MAX,
-  buildMentionToken,
+  encodeMentions,
+  normalizeMentionName,
   parseMentions,
   removeMention,
+  stripMentions,
 } from "@/lib/mentions";
 import { useSessionUser } from "@/components/providers/session-provider";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -21,7 +23,14 @@ import { Textarea } from "@/components/ui/textarea";
 type Trigger = { start: number; query: string };
 type UserOption = { id: string; label: string };
 
-/** Textarea with @mention autocomplete: portaled listbox under the field + chip preview. */
+/**
+ * Textarea with @mention autocomplete: portaled listbox under the field + chip preview.
+ *
+ * `value` is the token form (`@[Name](id)`) the server stores, but the textarea shows
+ * — and every caret offset below is measured against — the stripped `@Name` form; ids
+ * are plumbing and have no business being visible while someone types. Edits are
+ * re-encoded through `encodeMentions` on the way back out.
+ */
 export function MentionTextarea({
   value,
   onChange,
@@ -96,6 +105,30 @@ export function MentionTextarea({
   }, [value]);
   const atCap = uniqueMentions.length >= MAX_MENTIONS;
 
+  const display = useMemo(() => stripMentions(value), [value]);
+  const idsByName = useMemo(() => {
+    const map = new Map<string, string>();
+    for (const m of uniqueMentions) if (!map.has(m.name)) map.set(m.name, m.userId);
+    return map;
+  }, [uniqueMentions]);
+
+  /**
+   * Re-encodes edited display text and pushes it up. `extra` carries the pick that
+   * isn't in `value` yet. Returns false when the token form would blow the cap —
+   * the display text is shorter than what gets stored, so the textarea's own
+   * maxLength can't be trusted to enforce it.
+   */
+  const commit = useCallback(
+    (nextDisplay: string, extra?: { name: string; userId: string }) => {
+      const map = extra ? new Map(idsByName).set(extra.name, extra.userId) : idsByName;
+      const next = encodeMentions(nextDisplay, map);
+      if (next.length > maxLength) return false;
+      onChange(next);
+      return true;
+    },
+    [idsByName, maxLength, onChange],
+  );
+
   const close = useCallback(() => {
     triggerRef.current = null;
     setTrigger(null);
@@ -156,15 +189,12 @@ export function MentionTextarea({
     const el = textareaRef.current;
     if (!el || !trigger) return;
     const caret = el.selectionStart ?? el.value.length;
-    const token = buildMentionToken(option.label, option.id);
-    const next = value.slice(0, trigger.start) + token + " " + value.slice(caret);
-    if (next.length > maxLength) {
-      close();
-      return;
-    }
-    const p = trigger.start + token.length + 1;
-    onChange(next);
+    const name = normalizeMentionName(option.label);
+    const inserted = `@${name} `;
+    const nextDisplay = display.slice(0, trigger.start) + inserted + display.slice(caret);
+    const p = trigger.start + inserted.length;
     close();
+    if (!commit(nextDisplay, { name, userId: option.id })) return;
     requestAnimationFrame(() => {
       el.focus();
       el.setSelectionRange(p, p);
@@ -211,13 +241,13 @@ export function MentionTextarea({
       <Textarea
         ref={textareaRef}
         id={id}
-        value={value}
+        value={display}
         rows={rows}
         disabled={disabled}
         maxLength={maxLength}
         placeholder={placeholder}
         onChange={(e) => {
-          onChange(e.target.value);
+          commit(e.target.value);
           detect(e.target);
         }}
         onSelect={(e) => detect(e.currentTarget)}

@@ -1,3 +1,4 @@
+import { cn } from "@/lib/utils";
 import { Card, CardContent } from "@/components/ui/card";
 import { TrackRecent } from "@/components/shared/track-recent";
 
@@ -37,7 +38,9 @@ export function RecordDetailLayout({
       </div>
 
       <div className="grid gap-4 p-6 lg:grid-cols-3">
-        <div className="space-y-4 lg:col-span-2">{children}</div>
+        {/* Without a side rail the main column takes the full width — a 2-of-3 column
+            would otherwise leave a dead gutter where the rail used to be. */}
+        <div className={cn("space-y-4", side ? "lg:col-span-2" : "lg:col-span-3")}>{children}</div>
         {side && <div className="space-y-4">{side}</div>}
       </div>
     </div>

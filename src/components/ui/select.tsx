@@ -6,7 +6,45 @@ import { Select as SelectPrimitive } from "@base-ui/react/select"
 import { cn } from "@/lib/utils"
 import { ChevronDownIcon, CheckIcon, ChevronUpIcon } from "lucide-react"
 
-const Select = SelectPrimitive.Root
+/**
+ * Walks the tree for `<SelectItem>` elements and pairs each value with its label.
+ * Base UI only learns item labels once the popup has mounted, so until the user
+ * opens the select the trigger falls back to rendering the raw value — an id or
+ * an enum key. Feeding those pairs to `items` lets `<SelectValue>` resolve the
+ * label on the very first render. An explicit `items` prop always wins.
+ */
+function collectItemLabels(
+  node: React.ReactNode,
+  out: { value: unknown; label: React.ReactNode }[] = [],
+) {
+  React.Children.forEach(node, (child) => {
+    if (!React.isValidElement(child)) return
+    const props = child.props as { value?: unknown; children?: React.ReactNode }
+    if (child.type === SelectItem && props.value !== undefined) {
+      out.push({ value: props.value, label: props.children })
+    } else if (props.children !== undefined) {
+      collectItemLabels(props.children, out)
+    }
+  })
+  return out
+}
+
+function Select<Value, Multiple extends boolean | undefined = false>({
+  items,
+  children,
+  ...props
+}: SelectPrimitive.Root.Props<Value, Multiple>) {
+  const resolvedItems = React.useMemo(
+    () => items ?? collectItemLabels(children),
+    [items, children]
+  )
+
+  return (
+    <SelectPrimitive.Root {...props} items={resolvedItems}>
+      {children}
+    </SelectPrimitive.Root>
+  )
+}
 
 function SelectGroup({ className, ...props }: SelectPrimitive.Group.Props) {
   return (
