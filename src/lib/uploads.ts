@@ -1,5 +1,5 @@
 import "server-only";
-import { put, del } from "@vercel/blob";
+import { put, del, get } from "@vercel/blob";
 import { env } from "@/config/env";
 
 const EXT_TO_TYPE: Record<string, string> = {
@@ -32,10 +32,12 @@ export function validateUpload(
 }
 
 /**
- * Persist an upload to Vercel Blob and return its (unguessable) public URL as the
- * storage key. The URL is stored on the Attachment doc and never exposed to the
- * client directly — downloads are proxied through the authenticated attachments
- * route, which fetches the blob server-side via {@link readUpload}.
+ * Persist an upload to Vercel Blob and return its pathname as the storage key.
+ *
+ * Blobs are written private: an attachment is only ever served by the
+ * authenticated attachments route, which reads it server-side via
+ * {@link readUpload}, so there is no reason for the object to be reachable by
+ * URL. The pathname is stored on the Attachment doc and never sent to a client.
  *
  * Requires `BLOB_READ_WRITE_TOKEN` (auto-injected when a Blob store is connected
  * to the Vercel project; set it locally for `next dev`).
@@ -46,11 +48,11 @@ export async function saveUpload(buffer: Buffer, originalName: string): Promise<
     "_",
   )}`;
   const blob = await put(`uploads/${safe}`, buffer, {
-    access: "public",
+    access: "private",
     addRandomSuffix: false,
     token: env.BLOB_READ_WRITE_TOKEN,
   });
-  return blob.url;
+  return blob.pathname;
 }
 
 /** Best-effort removal of a stored blob, e.g. to avoid orphans when the DB write fails. */
@@ -59,8 +61,19 @@ export async function deleteUpload(storageKey: string): Promise<void> {
 }
 
 export async function readUpload(storageKey: string): Promise<Buffer> {
-  // storageKey is a Blob URL produced by saveUpload (never user-supplied input).
-  const res = await fetch(storageKey);
-  if (!res.ok) throw new Error(`Blob fetch failed: ${res.status}`);
-  return Buffer.from(await res.arrayBuffer());
+  // storageKey is produced by saveUpload (never user-supplied input). Attachments
+  // stored before the switch to private blobs hold the public URL rather than a
+  // pathname; those stay readable over plain fetch.
+  if (/^https?:\/\//i.test(storageKey)) {
+    const res = await fetch(storageKey);
+    if (!res.ok) throw new Error(`Blob fetch failed: ${res.status}`);
+    return Buffer.from(await res.arrayBuffer());
+  }
+
+  const result = await get(storageKey, {
+    access: "private",
+    token: env.BLOB_READ_WRITE_TOKEN,
+  });
+  if (result?.statusCode !== 200) throw new Error("Blob not found");
+  return Buffer.from(await new Response(result.stream).arrayBuffer());
 }
